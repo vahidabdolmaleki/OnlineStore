@@ -18,5 +18,13 @@ public interface IGenericRepository<T> where T : BaseEntity
         Expression<Func<T, bool>> predicate,
         params Expression<Func<T, object>>[] includes);
 
+    Task<T?> GetFirstOrDefaultIncludingInactiveAsync(
+    Expression<Func<T, bool>> predicate);
+
+    Task<IReadOnlyList<T>> GetPageAsync(
+    Expression<Func<T, bool>> predicate,
+    int skip,
+    int take);
+
 
 }

@@ -158,8 +158,30 @@ public sealed class PaymentFinalizer(
 
                         var deduct = Math.Min(remaining, available);
 
+                        if (deduct <= 0)
+                            continue;
+
                         inventory.Quantity -= deduct;
+                        inventory.EditDateUtc = DateTime.UtcNow;
                         remaining -= deduct;
+
+                        await unitOfWork.Repository<InventoryTransaction>()
+                            .AddAsync(new InventoryTransaction
+                            {
+                                WarehouseId = inventory.WarehouseId,
+                                ProductId = inventory.ProductId,
+                                ProductVariantId = inventory.ProductVariantId,
+
+                                TransactionType = InventoryTransactionType.Sale,
+                                Quantity = deduct,
+
+                                ReferenceType = nameof(Order),
+                                ReferenceId = order.Id,
+
+                                Description = $"خروج کالا بابت سفارش شماره {order.Id}",
+                                IsActive = true
+                            });
+
                     }
                 }
 

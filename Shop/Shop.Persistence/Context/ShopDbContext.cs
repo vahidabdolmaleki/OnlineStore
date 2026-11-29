@@ -64,6 +64,19 @@ public class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbContext(
                 .HasForeignKey(x => x.RelatedProductId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
+        // 2.2 هر ترکیب انبار، محصول و تنوع فقط یک ردیف موجودی دارد.
+        modelBuilder.Entity<WarehouseInventory>(entity =>
+        {
+            entity.HasIndex(x => new
+            {
+                x.WarehouseId,
+                x.ProductId,
+                x.ProductVariantId
+            })
+                .IsUnique()
+                .HasDatabaseName(
+                    "UX_WarehouseInventories_Warehouse_Product_Variant");
+        });
 
         // ۳. تنظیم پیش‌فرض نوع اعشار برای مبالغ و قیمت‌ها
         foreach (var property in modelBuilder.Model.GetEntityTypes()

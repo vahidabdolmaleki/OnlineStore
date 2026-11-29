@@ -58,5 +58,26 @@ public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
 
         return await query.FirstOrDefaultAsync(predicate);
     }
+    public Task<T?> GetFirstOrDefaultIncludingInactiveAsync(
+    Expression<Func<T, bool>> predicate)
+    {
+        return _dbSet
+            .IgnoreQueryFilters()
+            .AsTracking()
+            .FirstOrDefaultAsync(predicate);
+    }
+    public async Task<IReadOnlyList<T>> GetPageAsync(
+        Expression<Func<T, bool>> predicate,
+        int skip,
+        int take)
+    {
+        return await _dbSet
+            .AsNoTracking()
+            .Where(predicate)
+            .OrderByDescending(x => x.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync();
+    }
 
 }

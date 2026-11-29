@@ -1747,7 +1747,9 @@ namespace Shop.Persistence.Migrations
 
                     b.HasIndex("ProductVariantId");
 
-                    b.HasIndex("WarehouseId");
+                    b.HasIndex("WarehouseId", "ProductId", "ProductVariantId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_WarehouseInventories_Warehouse_Product_Variant");
 
                     b.ToTable("WarehouseInventories");
                 });
