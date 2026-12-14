@@ -7,6 +7,7 @@ using Shop.Domain.Enums;
 using Shop.Domain.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -292,41 +293,219 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
     }
 
 
-    public async Task MarkShippedAsync(int orderId, string trackingCode, string courierName)
+    public async Task MarkShippedAsync(
+        int orderId, string trackingCode, string courierName)
     {
-        var order = await uow.Repository<Order>().GetByIdAsync(orderId)
-            ?? throw new InvalidOperationException("سفارش یافت نشد.");
+        if (string.IsNullOrWhiteSpace(trackingCode) ||
+            string.IsNullOrWhiteSpace(courierName))
+        {
+            throw new InvalidOperationException(
+                "کد رهگیری و نام شرکت حمل الزامی است.");
+        }
 
-        if (order.PaymentStatus != PaymentStatus.Paid)
-            throw new InvalidOperationException("سفارش هنوز پرداخت نشده است.");
+        trackingCode = trackingCode.Trim();
+        courierName = courierName.Trim();
 
-        order.Status = OrderStatus.Shipped;
-        order.TrackingCode = trackingCode;
-        order.CourierName = courierName;
-        order.ShippedAtUtc = DateTime.UtcNow;
+        await uow.ExecuteInTransactionAsync(
+            async token =>
+            {
+                var order = await uow.Repository<Order>()
+                    .GetFirstOrDefaultAsync(x => x.Id == orderId && x.IsActive)
+                    ?? throw new InvalidOperationException("سفارش یافت نشد.");
 
-        await uow.CompleteAsync();
+                if (order.PaymentStatus != PaymentStatus.Paid)
+                    throw new InvalidOperationException(
+                        "سفارش هنوز پرداخت نشده است.");
+
+                var shippingRepository = uow.Repository<Shipping>();
+
+                var existingShipping = await shippingRepository
+                    .GetFirstOrDefaultAsync(x => x.OrderId == orderId && x.IsActive);
+
+                // درخواست یکسان بلافاصله پس از ثبت ارسال، بستهٔ دوم نمی‌سازد.
+                if (order.Status == OrderStatus.Shipped &&
+                    existingShipping?.TrackingNumber == trackingCode &&
+                    existingShipping?.CarrierName == courierName)
+                {
+                    return;
+                }
+
+                if (order.Status is not (
+                    OrderStatus.Confirmed or
+                    OrderStatus.Processing or
+                    OrderStatus.ReadyToShip))
+                {
+                    throw new InvalidOperationException(
+                        "وضعیت فعلی سفارش اجازه ثبت ارسال را نمی‌دهد.");
+                }
+
+                if (existingShipping is not null)
+                    throw new InvalidOperationException(
+                        "برای این سفارش قبلاً یک رکورد ارسال ثبت شده است.");
+
+                var now = DateTime.UtcNow;
+
+                await shippingRepository.AddAsync(new Shipping
+                {
+                    OrderId = order.Id,
+                    CarrierName = courierName,
+                    TrackingNumber = trackingCode,
+                    Status = ShippingStatus.Shipped,
+                    Cost = order.ShippingAmount,
+                    ShippedAtUtc = now,
+                    IsActive = true
+                });
+
+                // برای سازگاری با APIهای فعلی، خلاصهٔ ارسال روی سفارش هم می‌ماند.
+                order.Status = OrderStatus.Shipped;
+                order.TrackingCode = trackingCode;
+                order.CourierName = courierName;
+                order.ShippedAtUtc = now;
+
+                await uow.Repository<OrderStatusHistory>()
+                    .AddAsync(new OrderStatusHistory
+                    {
+                        OrderId = order.Id,
+                        Status = OrderStatus.Shipped,
+                        Description = "ارسال سفارش ثبت شد.",
+                        IsActive = true
+                    });
+
+                token.ThrowIfCancellationRequested();
+                await uow.CompleteAsync();
+            },
+            isolationLevel: IsolationLevel.Serializable);
     }
+
 
     public async Task MarkDeliveredAsync(int orderId)
     {
-        var order = await uow.Repository<Order>().GetByIdAsync(orderId)
-            ?? throw new InvalidOperationException("سفارش یافت نشد.");
+        if (orderId <= 0)
+            throw new InvalidOperationException("شناسه سفارش نامعتبر است.");
 
-        order.Status = OrderStatus.Delivered;
-        order.DeliveredAtUtc = DateTime.UtcNow;
+        await uow.ExecuteInTransactionAsync(
+            async token =>
+            {
+                token.ThrowIfCancellationRequested();
 
-        await uow.CompleteAsync();
+                var order = await uow.Repository<Order>()
+                    .GetFirstOrDefaultAsync(x => x.Id == orderId && x.IsActive)
+                    ?? throw new InvalidOperationException("سفارش یافت نشد.");
+
+                if (order.Status is not (OrderStatus.Shipped or OrderStatus.Delivered))
+                    throw new InvalidOperationException(
+                        "فقط سفارش ارسال‌شده را می‌توان تحویل‌شده ثبت کرد.");
+
+                var shippingRepository = uow.Repository<Shipping>();
+
+                var rows = (await shippingRepository.GetAsync(
+                        x => x.OrderId == orderId && x.IsActive))
+                    .Take(2)
+                    .ToList();
+
+                if (rows.Count == 0)
+                    throw new InvalidOperationException(
+                        "برای این سفارش هنوز مرسوله‌ای ثبت نشده است.");
+
+                if (rows.Count > 1)
+                    throw new InvalidOperationException(
+                        "این سفارش چند مرسوله دارد و بسته باید جداگانه مشخص شود.");
+
+                var shippingId = rows[0].Id;
+                var shipping = await shippingRepository.GetFirstOrDefaultAsync(
+                    x => x.Id == shippingId && x.IsActive)
+                    ?? throw new InvalidOperationException("مرسوله یافت نشد.");
+
+                // تکرار درخواست موفق، زمان تحویل یا تاریخچه را تغییر نمی‌دهد.
+                if (order.Status == OrderStatus.Delivered &&
+                    shipping.Status == ShippingStatus.Delivered)
+                {
+                    return;
+                }
+
+                if (order.Status != OrderStatus.Shipped ||
+                    shipping.Status is not (ShippingStatus.Shipped or ShippingStatus.InTransit))
+                {
+                    throw new InvalidOperationException(
+                        "وضعیت فعلی سفارش یا مرسوله اجازه ثبت تحویل را نمی‌دهد.");
+                }
+
+                var now = DateTime.UtcNow;
+
+                order.Status = OrderStatus.Delivered;
+                order.DeliveredAtUtc = now;
+
+                shipping.Status = ShippingStatus.Delivered;
+                shipping.DeliveredAtUtc = now;
+
+                await uow.Repository<OrderStatusHistory>()
+                    .AddAsync(new OrderStatusHistory
+                    {
+                        OrderId = order.Id,
+                        Status = OrderStatus.Delivered,
+                        Description = "تحویل سفارش به مشتری ثبت شد.",
+                        IsActive = true
+                    });
+
+                token.ThrowIfCancellationRequested();
+                await uow.CompleteAsync();
+            },
+            isolationLevel: IsolationLevel.Serializable);
     }
+
 
     public async Task UpdateOrderStatusAsync(int orderId, OrderStatus newStatus)
     {
-        var order = await uow.Repository<Order>().GetByIdAsync(orderId)
-            ?? throw new InvalidOperationException("سفارش یافت نشد.");
+        if (orderId <= 0)
+            throw new InvalidOperationException("شناسه سفارش نامعتبر است.");
 
-        order.Status = newStatus;
-        await uow.CompleteAsync();
+        await uow.ExecuteInTransactionAsync(
+            async token =>
+            {
+                token.ThrowIfCancellationRequested();
+
+                var order = await uow.Repository<Order>()
+                    .GetFirstOrDefaultAsync(x => x.Id == orderId && x.IsActive)
+                    ?? throw new InvalidOperationException("سفارش یافت نشد.");
+
+                if (newStatus is not (OrderStatus.Processing or OrderStatus.ReadyToShip))
+                    throw new InvalidOperationException(
+                        "این مسیر فقط برای تغییر وضعیت آماده‌سازی سفارش است.");
+
+                if (order.PaymentStatus != PaymentStatus.Paid)
+                    throw new InvalidOperationException("سفارش هنوز پرداخت نشده است.");
+
+                // تکرار درخواست، تاریخچهٔ جدید نمی‌سازد.
+                if (order.Status == newStatus)
+                    return;
+
+                var allowed = (order.Status, newStatus) is
+                    (OrderStatus.Confirmed, OrderStatus.Processing) or
+                    (OrderStatus.Processing, OrderStatus.ReadyToShip);
+
+                if (!allowed)
+                    throw new InvalidOperationException(
+                        "تغییر وضعیت از وضعیت فعلی به وضعیت درخواستی مجاز نیست.");
+
+                order.Status = newStatus;
+
+                await uow.Repository<OrderStatusHistory>()
+                    .AddAsync(new OrderStatusHistory
+                    {
+                        OrderId = order.Id,
+                        Status = newStatus,
+                        Description = newStatus == OrderStatus.Processing
+                            ? "آماده‌سازی سفارش شروع شد."
+                            : "سفارش آماده ارسال شد.",
+                        IsActive = true
+                    });
+
+                token.ThrowIfCancellationRequested();
+                await uow.CompleteAsync();
+            },
+            isolationLevel: IsolationLevel.Serializable);
     }
+
 
     public async Task<OrderDetailsDto> GetOrderDetailsAsync(int orderId)
     {
@@ -344,28 +523,66 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
             OrderDateUtc = order.OrderDateUtc
         };
     }
-    public async Task UpdateShippingInfoAsync(int orderId, UpdateShippingDto updateDto)
+    public async Task UpdateShippingInfoAsync(
+    int orderId, UpdateShippingDto updateDto)
     {
         if (orderId <= 0)
-            throw new ArgumentException("شناسه سفارش نامعتبر است.");
+            throw new InvalidOperationException("شناسه سفارش نامعتبر است.");
 
-        ArgumentNullException.ThrowIfNull(updateDto);
-
-        var order = await uow.Repository<Order>().GetByIdAsync(orderId)
-            ?? throw new InvalidOperationException("سفارش مورد نظر یافت نشد.");
-
-        // ویرایش یا اصلاح اطلاعات مرسوله
-        order.TrackingCode = updateDto.TrackingCode;
-        order.CourierName = updateDto.CourierName;
-
-        // اگر سفارش قبلاً ارسال نشده بود و الان کد مرسوله ست شد، می‌توان وضعیت را هم به Shipped ارتقا داد (اختیاری)
-        if (order.Status < OrderStatus.Shipped && !string.IsNullOrWhiteSpace(updateDto.TrackingCode))
+        if (updateDto is null ||
+            string.IsNullOrWhiteSpace(updateDto.TrackingCode) ||
+            string.IsNullOrWhiteSpace(updateDto.CourierName))
         {
-            order.Status = OrderStatus.Shipped;
-            order.ShippedAtUtc ??= DateTime.UtcNow;
+            throw new InvalidOperationException(
+                "کد رهگیری و نام شرکت حمل الزامی است.");
         }
 
-        uow.Repository<Order>().Update(order);
-        await uow.CompleteAsync();
+        var trackingCode = updateDto.TrackingCode.Trim();
+        var courierName = updateDto.CourierName.Trim();
+
+        await uow.ExecuteInTransactionAsync(
+            async token =>
+            {
+                token.ThrowIfCancellationRequested();
+
+                var order = await uow.Repository<Order>()
+                    .GetFirstOrDefaultAsync(x => x.Id == orderId && x.IsActive)
+                    ?? throw new InvalidOperationException(
+                        "سفارش مورد نظر یافت نشد.");
+
+                var shippingRepository = uow.Repository<Shipping>();
+
+                // GetAsync بدون Tracking است؛ از آن فقط برای تشخیص بسته استفاده می‌کنیم.
+                var rows = (await shippingRepository.GetAsync(
+                    x => x.OrderId == orderId && x.IsActive))
+                    .Take(2)
+                    .ToList();
+
+                if (rows.Count == 0)
+                    throw new InvalidOperationException(
+                        "برای این سفارش هنوز مرسوله‌ای ثبت نشده است.");
+
+                if (rows.Count > 1)
+                    throw new InvalidOperationException(
+                        "این سفارش چند مرسوله دارد و بسته باید جداگانه مشخص شود.");
+
+                var shippingId = rows[0].Id;
+                var shipping = await shippingRepository.GetFirstOrDefaultAsync(
+                    x => x.Id == shippingId && x.IsActive)
+                    ?? throw new InvalidOperationException(
+                        "مرسوله مورد نظر یافت نشد.");
+
+                shipping.TrackingNumber = trackingCode;
+                shipping.CarrierName = courierName;
+                shipping.EditDateUtc = DateTime.UtcNow;
+                // برای سازگاری با APIهای فعلی، خلاصهٔ سفارش هم به‌روز می‌شود.
+                order.TrackingCode = trackingCode;
+                order.CourierName = courierName;
+                order.EditDateUtc = DateTime.UtcNow;
+                token.ThrowIfCancellationRequested();
+                await uow.CompleteAsync();
+            },
+            isolationLevel: IsolationLevel.Serializable);
     }
+
 }

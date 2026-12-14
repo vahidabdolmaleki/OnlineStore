@@ -50,7 +50,7 @@ public class OrdersController(IOrderService orderService) : ControllerBase
             return StatusCode(500, new { Message = "خطایی در ثبت سفارش رخ داد.", Details = ex.Message });
         }
     }
-    [HttpPost("{orderId:int}/pay")]
+    [HttpPost("{orderId:int}/pay(پرداخت)")]
     public async Task<IActionResult> Pay(int orderId, [FromBody] PayOrderDto payDto)
     {
         try
@@ -74,9 +74,17 @@ public class OrdersController(IOrderService orderService) : ControllerBase
     [HttpPost("{orderId:int}/deliver")]
     public async Task<IActionResult> Deliver(int orderId)
     {
-        await orderService.MarkDeliveredAsync(orderId);
-        return Ok(new { message = "سفارش تحویل داده شد." });
+        try
+        {
+            await orderService.MarkDeliveredAsync(orderId);
+            return Ok(new { message = "سفارش تحویل داده شد." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
+
 
     [HttpGet("{orderId:int}/details")]
     public async Task<IActionResult> Details(int orderId)
@@ -102,7 +110,7 @@ public class OrdersController(IOrderService orderService) : ControllerBase
     }
 
     /// <summary>
-    /// تغییر آزادانه‌ی وضعیت سفارش (مثلاً بازگشت از تحویل، لغو سفارش، یا تأیید دستی)
+    /// ثبت مراحل آماده‌سازی سفارش
     /// </summary>
     [HttpPut("{orderId:int}/status")]
     public async Task<IActionResult> ChangeOrderStatus(int orderId, [FromQuery] OrderStatus newStatus)

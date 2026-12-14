@@ -14,7 +14,6 @@ namespace Shop.Domain.Entities
         public int? CouponId { get; set; }
 
         public OrderStatus Status { get; set; } = OrderStatus.Pending;
-
         public PaymentStatus PaymentStatus { get; set; }
             = PaymentStatus.Unpaid;
 
