@@ -88,6 +88,46 @@ public sealed class PaymentFinalizer(
                     throw new InvalidOperationException(
                         "اقلام سفارش معتبر نیستند.");
                 }
+                Coupon? coupon = null;
+
+                if (order.CouponId is int couponId)
+                {
+                    // این متد در ریپازیتوری فعلی Tracking دارد.
+                    coupon = await unitOfWork.Repository<Coupon>()
+                        .GetFirstOrDefaultAsync(c => c.Id == couponId && c.IsActive)
+                        ?? throw new InvalidOperationException(
+                            "کد تخفیف این سفارش دیگر فعال نیست.");
+
+                    var couponCheckUtc = DateTime.UtcNow;
+
+                    if (couponCheckUtc < coupon.StartDateUtc ||
+                        couponCheckUtc >= coupon.EndDateUtc)
+                    {
+                        throw new InvalidOperationException(
+                            "کد تخفیف این سفارش در حال حاضر قابل استفاده نیست.");
+                    }
+
+                    if (coupon.UsageLimit is int limit && coupon.UsageCount >= limit)
+                    {
+                        throw new InvalidOperationException(
+                            "ظرفیت استفاده از این کد تخفیف تکمیل شده است.");
+                    }
+
+                    if (coupon.UsageLimitPerPerson is int personLimit)
+                    {
+                        var paidOrders = await orderRepository.GetAsync(o =>
+                            o.Id != order.Id &&
+                            o.PersonId == order.PersonId &&
+                            o.CouponId == couponId &&
+                            o.PaymentStatus == PaymentStatus.Paid);
+
+                        if (paidOrders.Count >= personLimit)
+                        {
+                            throw new InvalidOperationException(
+                                "سقف استفاده شما از این کد تخفیف تکمیل شده است.");
+                        }
+                    }
+                }
 
                 var requestedItems = order.Items
                     .GroupBy(x => new
@@ -186,6 +226,11 @@ public sealed class PaymentFinalizer(
                 }
 
                 var now = DateTime.UtcNow;
+                if (coupon is not null)
+                {
+                    coupon.UsageCount++;
+                    coupon.EditDateUtc = now;
+                }
 
                 await paymentRepository.AddAsync(new Payment
                 {

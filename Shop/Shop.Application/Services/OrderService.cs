@@ -259,6 +259,68 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
         }
 
         order.SubTotal = subTotal;
+        if (!string.IsNullOrWhiteSpace(checkoutDto.CouponCode))
+        {
+            var couponCode = checkoutDto.CouponCode.Trim();
+            var now = DateTime.UtcNow;
+
+            var coupons = await uow.Repository<Coupon>().GetAsync(c =>
+                c.Code == couponCode &&
+                c.IsActive &&
+                c.IsPublic);
+
+            var matches = coupons.Take(2).ToList();
+
+            if (matches.Count != 1)
+                throw new InvalidOperationException("کد تخفیف معتبر نیست.");
+
+            var coupon = matches[0];
+
+            if (now < coupon.StartDateUtc || now >= coupon.EndDateUtc)
+                throw new InvalidOperationException("کد تخفیف در حال حاضر قابل استفاده نیست.");
+
+            if (coupon.MinOrderAmount is decimal minimum && subTotal < minimum)
+                throw new InvalidOperationException(
+                    "مبلغ کالاهای سفارش به حداقل مبلغ لازم برای این کد تخفیف نرسیده است.");
+
+            if (coupon.UsageLimit is int limit && coupon.UsageCount >= limit)
+                throw new InvalidOperationException("ظرفیت استفاده از این کد تخفیف تکمیل شده است.");
+
+            if (coupon.UsageLimitPerPerson is int personLimit)
+            {
+                var paidOrders = await uow.Repository<Order>().GetAsync(o =>
+                    o.PersonId == personId &&
+                    o.CouponId == coupon.Id &&
+                    o.PaymentStatus == PaymentStatus.Paid);
+
+                if (paidOrders.Count >= personLimit)
+                    throw new InvalidOperationException(
+                        "سقف استفاده شما از این کد تخفیف تکمیل شده است.");
+            }
+
+            decimal discount = coupon.Type switch
+            {
+                CouponType.Percentage when coupon.Value > 0 && coupon.Value <= 100
+                    => subTotal * (coupon.Value / 100m),
+
+                CouponType.FixedAmount when coupon.Value > 0
+                    => coupon.Value,
+
+                _ => throw new InvalidOperationException("تنظیمات کد تخفیف معتبر نیست.")
+            };
+
+            if (coupon.MaxDiscountAmount is decimal maximum)
+            {
+                if (maximum <= 0)
+                    throw new InvalidOperationException("سقف مبلغ کد تخفیف معتبر نیست.");
+
+                discount = Math.Min(discount, maximum);
+            }
+
+            order.CouponId = coupon.Id;
+            order.DiscountAmount = Math.Floor(Math.Min(discount, subTotal));
+        }
+
         order.FinalAmount = order.SubTotal
                           - order.DiscountAmount
                           + order.ShippingAmount
@@ -275,10 +337,7 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
         return order.Id;
     }
 
-    public async Task MarkPaidAsync(
-        int orderId,
-        PaymentMethod method,
-        string? referenceId = null)
+    public async Task MarkPaidAsync(int orderId,PaymentMethod method,string? referenceId = null)
     {
         if (string.IsNullOrWhiteSpace(referenceId))
         {
@@ -293,8 +352,7 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
     }
 
 
-    public async Task MarkShippedAsync(
-        int orderId, string trackingCode, string courierName)
+    public async Task MarkShippedAsync(int orderId, string trackingCode, string courierName)
     {
         if (string.IsNullOrWhiteSpace(trackingCode) ||
             string.IsNullOrWhiteSpace(courierName))
@@ -523,8 +581,8 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
             OrderDateUtc = order.OrderDateUtc
         };
     }
-    public async Task UpdateShippingInfoAsync(
-    int orderId, UpdateShippingDto updateDto)
+    
+    public async Task UpdateShippingInfoAsync(int orderId, UpdateShippingDto updateDto)
     {
         if (orderId <= 0)
             throw new InvalidOperationException("شناسه سفارش نامعتبر است.");
