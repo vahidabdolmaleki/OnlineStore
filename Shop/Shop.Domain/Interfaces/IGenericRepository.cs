@@ -25,6 +25,11 @@ public interface IGenericRepository<T> where T : BaseEntity
     Expression<Func<T, bool>> predicate,
     int skip,
     int take);
+    Task<(IReadOnlyList<T> Items, int TotalCount)> GetPageIncludingInactiveAsync(
+    Expression<Func<T, bool>> predicate,
+    int skip,
+    int take,
+    CancellationToken cancellationToken = default);
 
 
 }

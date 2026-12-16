@@ -77,6 +77,16 @@ public class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbContext(
                 .HasDatabaseName(
                     "UX_WarehouseInventories_Warehouse_Product_Variant");
         });
+        modelBuilder.Entity<Coupon>(entity =>
+        {
+            entity.Property(x => x.Code)
+                .IsRequired()
+                .HasMaxLength(64);
+
+            entity.HasIndex(x => x.Code)
+                .IsUnique()
+                .HasDatabaseName("UX_Coupons_Code");
+        });
 
         // ۳. تنظیم پیش‌فرض نوع اعشار برای مبالغ و قیمت‌ها
         foreach (var property in modelBuilder.Model.GetEntityTypes()

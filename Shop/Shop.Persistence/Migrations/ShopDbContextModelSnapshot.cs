@@ -646,7 +646,8 @@ namespace Shop.Persistence.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<DateTime>("CreateDateUtc")
                         .HasColumnType("datetime2");
@@ -697,6 +698,10 @@ namespace Shop.Persistence.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Coupons_Code");
 
                     b.ToTable("Coupons");
                 });

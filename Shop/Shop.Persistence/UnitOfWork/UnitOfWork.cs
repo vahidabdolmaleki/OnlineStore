@@ -5,6 +5,8 @@ using Shop.Persistence.Context;
 using Shop.Persistence.Repositories;
 using System.Collections;
 using System.Data;
+using Microsoft.Data.SqlClient;
+using Shop.Domain.Exceptions;
 
 namespace Shop.Persistence.UnitOfWork;
 
@@ -32,8 +34,19 @@ public class UnitOfWork(ShopDbContext context) : IUnitOfWork
 
     public async Task<int> CompleteAsync()
     {
-        return await _context.SaveChangesAsync();
+        try
+        {
+            return await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is SqlException sql &&
+            (sql.Number is 2601 or 2627) &&
+            sql.Message.Contains("'UX_Coupons_Code'", StringComparison.Ordinal))
+        {
+            throw new DuplicateCouponCodeException(ex);
+        }
     }
+
     public async Task ExecuteInTransactionAsync(
        Func<CancellationToken, Task> action,
        IsolationLevel isolationLevel = IsolationLevel.Serializable,

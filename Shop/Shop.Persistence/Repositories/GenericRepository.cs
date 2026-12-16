@@ -79,5 +79,26 @@ public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
             .Take(take)
             .ToListAsync();
     }
+    public async Task<(IReadOnlyList<T> Items, int TotalCount)> GetPageIncludingInactiveAsync(
+    Expression<Func<T, bool>> predicate,
+    int skip,
+    int take,
+    CancellationToken cancellationToken = default)
+    {
+        var query = _dbSet
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Where(predicate);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderByDescending(x => x.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
+    }
 
 }

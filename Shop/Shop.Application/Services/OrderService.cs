@@ -261,7 +261,7 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
         order.SubTotal = subTotal;
         if (!string.IsNullOrWhiteSpace(checkoutDto.CouponCode))
         {
-            var couponCode = checkoutDto.CouponCode.Trim();
+            var couponCode = checkoutDto.CouponCode.Trim().ToUpperInvariant();
             var now = DateTime.UtcNow;
 
             var coupons = await uow.Repository<Coupon>().GetAsync(c =>
