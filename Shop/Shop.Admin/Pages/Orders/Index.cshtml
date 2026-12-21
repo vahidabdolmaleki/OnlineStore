@@ -1,72 +1,276 @@
-﻿@page
+@page
 @model Shop.Admin.Pages.Orders.IndexModel
+@using System.Globalization
+@using Microsoft.AspNetCore.Html
 @{
     ViewData["Title"] = "سفارش‌ها";
     // ViewData["SuccessMessage"] = "پیام آزمایشی پنل";
+
+    var result = Model.Result;
+    var items = result?.Items ?? new List<Shop.Admin.Pages.Orders.IndexModel.OrderRow>();
+    var hasFilter = Model.Status.HasValue || Model.PaymentStatus.HasValue;
+
+    // آمار سریع (فقط روی سفارش‌های همین صفحه از نتایج)
+    var pageSum = items.Sum(o => o.FinalAmount);
+    var paidSum = items.Where(o => o.PaymentStatus == 3).Sum(o => o.FinalAmount);
+    var pendingCount = items.Count(o => o.Status == 1);
+    var problemCount = items.Count(o => o.Status is 7 or 8 or 9 || o.PaymentStatus == 4);
 }
 
-<section dir="rtl">
-    <h1 class="mb-3">سفارش‌ها</h1>
+<link rel="stylesheet" href="~/css/orders-list.css" asp-append-version="true" />
+
+<section dir="rtl" class="ol">
+
+    @* ───────── هدر ───────── *@
+    <header class="ol-hero">
+        <div class="ol-hero-text">
+            <span class="ol-eyebrow">@Ic("box") مدیریت فروش</span>
+            <h1>سفارش‌ها</h1>
+            <p>جستجو، فیلتر و ورود به جزئیات هر سفارش، همه در یک نگاه.</p>
+        </div>
+
+        @if (result is not null)
+        {
+            <div class="ol-hero-count" aria-label="تعداد کل سفارش‌ها">
+                <b>@result.TotalCount.ToString("N0")</b>
+                <small>@(hasFilter ? "سفارش مطابق فیلتر" : "سفارش ثبت‌شده")</small>
+            </div>
+        }
+    </header>
 
     @if (Model.ErrorMessage is not null)
     {
-        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+        @* ───────── خطا ───────── *@
+        <div class="ol-state ol-state-error" role="alert">
+            <span class="ol-state-ic">@Ic("alert")</span>
+            <h2>بارگذاری سفارش‌ها انجام نشد</h2>
+            <p>@Model.ErrorMessage</p>
+            <a class="ol-btn ol-btn-primary" asp-page="./Index"
+               asp-route-Status="@Model.Status" asp-route-PaymentStatus="@Model.PaymentStatus">@Ic("refresh") تلاش دوباره</a>
+        </div>
     }
-    else if (Model.Result is { } result)
+    else if (result is not null)
     {
-        if (result.Items.Count == 0)
+        @* ───────── نوار ابزار ───────── *@
+        <div class="ol-toolbar">
+            <nav class="ol-chips" aria-label="فیلتر بر اساس وضعیت سفارش">
+                <a class="ol-chip @(Model.Status is null ? "on" : "")"
+                   asp-page="./Index" asp-route-PaymentStatus="@Model.PaymentStatus">همه</a>
+                @foreach (var s in OrderStatuses)
+                {
+                    <a class="ol-chip @(Model.Status == s ? "on" : "")"
+                       asp-page="./Index" asp-route-Status="@s" asp-route-PaymentStatus="@Model.PaymentStatus">
+                        <i class="dot tone-@OrderTone(s)"></i>@OrderStatusLabel(s)
+                    </a>
+                }
+            </nav>
+
+            <form method="get" class="ol-filters">
+                @if (Model.Status is int st)
+                {
+                    <input type="hidden" name="Status" value="@st" />
+                }
+
+                <label class="ol-search">
+                    @Ic("search")
+                    <input id="olSearch" type="search" autocomplete="off"
+                           placeholder="جستجو در همین صفحه: شماره سفارش یا مشتری…"
+                           aria-label="جستجو در سفارش‌های همین صفحه" />
+                    <kbd>/</kbd>
+                </label>
+
+                <label class="ol-select">
+                    <span>@Ic("card") پرداخت</span>
+                    <select name="PaymentStatus" data-autosubmit>
+                        <option value="">همه</option>
+                        @foreach (var p in PaymentStatuses)
+                        {
+                            <option value="@p" selected="@(Model.PaymentStatus == p)">@PaymentStatusLabel(p)</option>
+                        }
+                    </select>
+                </label>
+                <noscript><button type="submit" class="ol-btn">اعمال</button></noscript>
+
+                @if (hasFilter)
+                {
+                    <a class="ol-btn ol-btn-ghost" asp-page="./Index">@Ic("x") حذف فیلترها</a>
+                }
+            </form>
+        </div>
+
+        @if (items.Count == 0)
         {
-            <p>سفارشی با این فیلترها پیدا نشد.</p>
+            @* ───────── خالی ───────── *@
+            <div class="ol-state">
+                <span class="ol-state-ic">@Ic("box")</span>
+                <h2>سفارشی پیدا نشد</h2>
+                <p>سفارشی با این فیلترها پیدا نشد. فیلترها را تغییر بده یا همه را نمایش بده.</p>
+                @if (hasFilter)
+                {
+                    <a class="ol-btn ol-btn-primary" asp-page="./Index">نمایش همه سفارش‌ها</a>
+                }
+            </div>
         }
         else
         {
-            <p>تعداد کل سفارش‌های مطابق فیلتر: @result.TotalCount</p>
-
-            <div class="table-responsive">
-                <div class="table-responsive">
-                    <table class="table table-striped align-middle">
-                        <thead>
-                            <tr>
-                                <th scope="col">شناسه</th>
-                                <th scope="col" class="d-none d-md-table-cell">شماره سفارش</th>
-                                <th scope="col" class="d-none d-md-table-cell">مشتری</th>
-                                <th scope="col">وضعیت سفارش</th>
-                                <th scope="col" class="d-none d-md-table-cell">وضعیت پرداخت</th>
-                                <th scope="col">مبلغ نهایی</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var order in result.Items)
-                            {
-                                <tr>
-                                    <td>
-                                        <a asp-page="./Details"
-                                           asp-route-id="@order.Id"
-                                           aria-label="جزئیات سفارش @order.Id">@order.Id</a>
-                                    </td>
-
-                                    <td class="d-none d-md-table-cell">
-                                        <bdi dir="ltr">@order.OrderNumber</bdi>
-                                    </td>
-                                    <td class="d-none d-md-table-cell">@order.CustomerName</td>
-                                    <td>@OrderStatusLabel(order.Status)</td>
-                                    <td class="d-none d-md-table-cell">
-                                        @PaymentStatusLabel(order.PaymentStatus)
-                                    </td>
-
-                                    <td class="text-nowrap">
-                                        <bdi dir="ltr">@(order.FinalAmount.ToString("N0"))</bdi> ریال
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+            @* ───────── آمار ───────── *@
+            <div class="ol-kpis">
+                <div class="ol-kpi tone-indigo">
+                    <span class="ol-kpi-ic">@Ic("wallet")</span>
+                    <div><small>جمع مبلغ این صفحه</small><b><bdi dir="ltr">@pageSum.ToString("N0")</bdi> <em>ریال</em></b></div>
                 </div>
-
+                <div class="ol-kpi tone-green">
+                    <span class="ol-kpi-ic">@Ic("check")</span>
+                    <div><small>پرداخت‌شده</small><b><bdi dir="ltr">@paidSum.ToString("N0")</bdi> <em>ریال</em></b></div>
+                </div>
+                <div class="ol-kpi tone-amber">
+                    <span class="ol-kpi-ic">@Ic("clock")</span>
+                    <div><small>در انتظار تأیید</small><b>@pendingCount.ToString("N0") <em>سفارش</em></b></div>
+                </div>
+                <div class="ol-kpi tone-red">
+                    <span class="ol-kpi-ic">@Ic("alert")</span>
+                    <div><small>لغو / مرجوع / پرداخت ناموفق</small><b>@problemCount.ToString("N0") <em>سفارش</em></b></div>
+                </div>
             </div>
+
+            @* ───────── جدول (دسکتاپ و تبلت) ───────── *@
+            <div class="ol-card ol-tablewrap">
+                <table class="ol-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">سفارش</th>
+                            <th scope="col">مشتری</th>
+                            <th scope="col">تاریخ ثبت</th>
+                            <th scope="col">وضعیت سفارش</th>
+                            <th scope="col">پرداخت</th>
+                            <th scope="col" class="num">مبلغ نهایی</th>
+                            <th scope="col" class="act"><span class="visually-hidden">جزئیات</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in items)
+                        {
+                            <tr data-row
+                                data-search="@($"{order.Id} {order.OrderNumber} {order.CustomerName}")"
+                                data-href="@Url.Page("./Details", new { id = order.Id })">
+                                <td>
+                                    <a class="ol-id" asp-page="./Details" asp-route-id="@order.Id"
+                                       aria-label="جزئیات سفارش @order.Id">#@order.Id</a>
+                                    <div class="ol-ordnum">
+                                        <bdi dir="ltr">@order.OrderNumber</bdi>
+                                        <button type="button" class="ol-copy" data-copy="@order.OrderNumber"
+                                                title="کپی شماره سفارش" aria-label="کپی شماره سفارش @order.OrderNumber">@Ic("copy")</button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="ol-cust">
+                                        <span class="ol-av av-@AvatarIdx(order.CustomerName)">@Initial(order.CustomerName)</span>
+                                        <span class="ol-cust-name">@order.CustomerName</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="ol-date">@FaDate(order.OrderDateUtc)</div>
+                                    <small class="ol-muted">@FaTime(order.OrderDateUtc) @(Ago(order.OrderDateUtc) is { Length: > 0 } ago ? "· " + ago : "")</small>
+                                </td>
+                                <td>
+                                    <span class="ol-badge tone-@OrderTone(order.Status)">@OrderStatusLabel(order.Status)</span>
+                                    <div class="ol-steps tone-@OrderTone(order.Status)" aria-hidden="true">
+                                        @for (var i = 1; i <= 6; i++)
+                                        {
+                                            <i class="@(i <= order.Status && order.Status <= 6 ? "on" : "")"></i>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="ol-badge tone-@PaymentTone(order.PaymentStatus)">@PaymentStatusLabel(order.PaymentStatus)</span>
+                                </td>
+                                <td class="num">
+                                    <span class="ol-amount"><bdi dir="ltr">@order.FinalAmount.ToString("N0")</bdi></span>
+                                    <small class="ol-muted">ریال</small>
+                                </td>
+                                <td class="act">
+                                    <a class="ol-go" asp-page="./Details" asp-route-id="@order.Id"
+                                       aria-label="مشاهده سفارش @order.Id" title="مشاهده جزئیات">@Ic("chev")</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @* ───────── کارت‌ها (موبایل) ───────── *@
+            <div class="ol-cards">
+                @foreach (var order in items)
+                {
+                    <article class="ol-ocard" data-row
+                             data-search="@($"{order.Id} {order.OrderNumber} {order.CustomerName}")"
+                             data-href="@Url.Page("./Details", new { id = order.Id })">
+                        <div class="ol-ocard-top">
+                            <div>
+                                <a class="ol-id" asp-page="./Details" asp-route-id="@order.Id"
+                                   aria-label="جزئیات سفارش @order.Id">#@order.Id</a>
+                                <div class="ol-ordnum">
+                                    <bdi dir="ltr">@order.OrderNumber</bdi>
+                                    <button type="button" class="ol-copy" data-copy="@order.OrderNumber"
+                                            aria-label="کپی شماره سفارش @order.OrderNumber">@Ic("copy")</button>
+                                </div>
+                            </div>
+                            <div class="ol-ocard-amount">
+                                <span class="ol-amount"><bdi dir="ltr">@order.FinalAmount.ToString("N0")</bdi></span>
+                                <small class="ol-muted">ریال</small>
+                            </div>
+                        </div>
+
+                        <div class="ol-cust">
+                            <span class="ol-av av-@AvatarIdx(order.CustomerName)">@Initial(order.CustomerName)</span>
+                            <div>
+                                <span class="ol-cust-name">@order.CustomerName</span>
+                                <small class="ol-muted d-block">@FaDate(order.OrderDateUtc) · @FaTime(order.OrderDateUtc)</small>
+                            </div>
+                        </div>
+
+                        <div class="ol-ocard-foot">
+                            <span class="ol-badge tone-@OrderTone(order.Status)">@OrderStatusLabel(order.Status)</span>
+                            <span class="ol-badge tone-@PaymentTone(order.PaymentStatus)">@PaymentStatusLabel(order.PaymentStatus)</span>
+                            <a class="ol-go" asp-page="./Details" asp-route-id="@order.Id"
+                               aria-label="مشاهده سفارش @order.Id">@Ic("chev")</a>
+                        </div>
+                        <div class="ol-steps tone-@OrderTone(order.Status)" aria-hidden="true">
+                            @for (var i = 1; i <= 6; i++)
+                            {
+                                <i class="@(i <= order.Status && order.Status <= 6 ? "on" : "")"></i>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <div id="olNoMatch" class="ol-state ol-state-sm" hidden>
+                <span class="ol-state-ic">@Ic("search")</span>
+                <h2>موردی با این عبارت پیدا نشد</h2>
+                <p>جستجو فقط روی سفارش‌های همین صفحه انجام می‌شود.</p>
+            </div>
+
+            <footer class="ol-foot">
+                <span>نمایش <b id="olShown">@items.Count</b> از @items.Count سفارش این صفحه</span>
+                <span class="ol-muted">کل نتایج: @result.TotalCount.ToString("N0")
+                    @if (result.TotalPages > 1)
+                    {
+                        <text> · صفحه @result.PageNumber از @result.TotalPages</text>
+                    }
+                </span>
+            </footer>
         }
     }
+</section>
+
+<script src="~/js/orders-list.js" asp-append-version="true"></script>
+
 @functions {
+    // ───────── برچسب‌ها ─────────
+    private static readonly int[] OrderStatuses = { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+    private static readonly int[] PaymentStatuses = { 1, 2, 3, 4, 5, 6 };
+
     private static string OrderStatusLabel(int status) => status switch
     {
         1 => "در انتظار تأیید",
@@ -91,6 +295,99 @@
         6 => "بازپرداخت جزئی",
         _ => $"نامشخص ({status})"
     };
-}
 
-</section>
+    // ───────── رنگ هر وضعیت ─────────
+    private static string OrderTone(int status) => status switch
+    {
+        1 => "amber",
+        2 => "blue",
+        3 => "indigo",
+        4 => "teal",
+        5 => "violet",
+        6 => "green",
+        7 => "red",
+        8 => "orange",
+        _ => "gray"
+    };
+
+    private static string PaymentTone(int status) => status switch
+    {
+        1 => "gray",
+        2 => "amber",
+        3 => "green",
+        4 => "red",
+        5 => "violet",
+        6 => "orange",
+        _ => "gray"
+    };
+
+    // ───────── مشتری ─────────
+    private static string Initial(string? name)
+    {
+        var t = (name ?? "").Trim();
+        return t.Length == 0 ? "؟" : t[..1];
+    }
+
+    private static int AvatarIdx(string? name) => (name ?? "").Sum(c => (int)c) % 8;
+
+    // ───────── تاریخ شمسی (تهران = UTC+3:30، بدون ساعت تابستانی) ─────────
+    private static readonly PersianCalendar Pc = new();
+
+    private static readonly string[] FaMonths =
+    {
+        "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+        "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
+    };
+
+    private static DateTime ToTehran(DateTime utc) =>
+        DateTime.SpecifyKind(utc, DateTimeKind.Utc).AddHours(3.5);
+
+    // تاریخ پیش‌فرض/خالی (سال ۰۰۰۱) یا خارج از بازهٔ تقویم شمسی
+    private static bool IsValidDate(DateTime utc) => utc.Year >= 1000;
+
+    private static string FaDate(DateTime utc)
+    {
+        if (!IsValidDate(utc)) return "—";
+        var t = ToTehran(utc);
+        return $"{Pc.GetDayOfMonth(t)} {FaMonths[Pc.GetMonth(t) - 1]} {Pc.GetYear(t)}";
+    }
+
+    private static string FaTime(DateTime utc) =>
+        IsValidDate(utc) ? ToTehran(utc).ToString("HH:mm", CultureInfo.InvariantCulture) : "";
+
+    private static string Ago(DateTime utc)
+    {
+        if (!IsValidDate(utc)) return "";
+        var now = DateTime.UtcNow;
+        var diff = now - DateTime.SpecifyKind(utc, DateTimeKind.Utc);
+        if (diff.TotalSeconds < 0) return "";
+        if (diff.TotalMinutes < 1) return "همین الان";
+        if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes} دقیقه پیش";
+        var days = (ToTehran(now).Date - ToTehran(utc).Date).Days;
+        if (days == 0) return $"{(int)diff.TotalHours} ساعت پیش";
+        if (days == 1) return "دیروز";
+        if (days < 30) return $"{days} روز پیش";
+        return "";
+    }
+
+    // ───────── آیکن‌ها (SVG درون‌خطی، بدون هیچ وابستگی بیرونی) ─────────
+    private static readonly Dictionary<string, string> IconPaths = new()
+    {
+        ["box"] = "<path d='M21 8 12 3 3 8v8l9 5 9-5V8Z'/><path d='m3 8 9 5 9-5M12 13v8'/>",
+        ["search"] = "<circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/>",
+        ["copy"] = "<rect x='9' y='9' width='11' height='11' rx='2.5'/><path d='M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15'/>",
+        ["chev"] = "<path d='m15 6-6 6 6 6'/>",
+        ["x"] = "<path d='M6 6l12 12M18 6 6 18'/>",
+        ["refresh"] = "<path d='M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'/>",
+        ["alert"] = "<path d='M12 3 2.5 20h19L12 3Z'/><path d='M12 10v4.5M12 17.5v.01'/>",
+        ["card"] = "<rect x='3' y='5' width='18' height='14' rx='3'/><path d='M3 10h18M7 15h3'/>",
+        ["wallet"] = "<path d='M4 7.5A2.5 2.5 0 0 1 6.5 5H19v14H6.5A2.5 2.5 0 0 1 4 16.5v-9Z'/><path d='M19 10h-4a2 2 0 0 0 0 4h4'/>",
+        ["check"] = "<circle cx='12' cy='12' r='9'/><path d='m8 12.5 2.8 2.8L16 10'/>",
+        ["clock"] = "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3.5 2'/>",
+    };
+
+    private static IHtmlContent Ic(string name) => new HtmlString(
+        "<svg class=\"ol-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" " +
+        "stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" +
+        (IconPaths.TryGetValue(name, out var p) ? p : "") + "</svg>");
+}
