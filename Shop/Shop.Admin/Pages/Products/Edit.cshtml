@@ -1,0 +1,229 @@
+@page "{id:int}"
+@model Shop.Admin.Pages.Products.EditModel
+@{ ViewData["Title"] = "ویرایش محصول"; }
+<link rel="stylesheet" href="~/css/admin-products.css" asp-append-version="true" />
+<script src="~/js/persian-date-picker.js" asp-append-version="true" defer></script>
+<div class="product-admin" dir="rtl" lang="fa">
+    <header class="product-head">
+        <div><h1>ویرایش محصول</h1><p>@Model.ProductName · شناسه @Model.ProductId @if (!string.IsNullOrWhiteSpace(Model.ProductCode)) { <span> · کد محصول: <strong><bdi>@Model.ProductCode</bdi></strong></span> }</p></div>
+        <a asp-page="./Index" class="btn btn-outline-secondary">بازگشت به محصولات</a>
+    </header>
+    @if (Model.Error is { } error) { <partial name="_OperationError" model="error" /> }
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    }
+    @foreach (var message in Model.LoadErrors) { <partial name="_OperationError" model="message" /> }
+    @if (Model.ProductName is not null)
+    {
+        <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="بخش‌های ویرایش">
+            <a class="btn btn-sm btn-outline-secondary" href="#basic">اطلاعات پایه</a>
+            <a class="btn btn-sm btn-outline-secondary" href="#specs">مشخصات</a>
+            <a class="btn btn-sm btn-outline-secondary" href="#colors">رنگ‌ها</a>
+            <a class="btn btn-sm btn-outline-secondary" href="#variants">تنوع‌های محصول</a>
+            <a class="btn btn-sm btn-outline-secondary" href="#images">تصاویر</a>
+            <a class="btn btn-sm btn-outline-secondary" href="#relations">محصولات مرتبط</a>
+        </nav>
+        <div class="d-grid gap-3">
+            <section id="basic" class="product-panel p-3 position-static">
+                <h2>اطلاعات پایه</h2>
+                <form method="post" asp-page-handler="Base" asp-route-id="@Model.ProductId">
+                    <div class="product-pair">
+                        <div class="product-field"><label asp-for="Base.Name">نام محصول</label><input asp-for="Base.Name" class="form-control" required /></div>
+                        <div class="product-field"><label asp-for="Base.Code">کد محصول</label><input asp-for="Base.Code" class="form-control" dir="ltr" required /></div>
+                        <div class="product-field"><label asp-for="Base.Slug">نامک (Slug)</label><input asp-for="Base.Slug" class="form-control" dir="ltr" required /></div>
+                        <div class="product-field"><label asp-for="Base.CategoryId">دسته‌بندی</label>
+                            <select asp-for="Base.CategoryId" class="form-select" required>
+                                <option value="">انتخاب دسته‌بندی</option>
+                                @foreach (var category in Model.Categories)
+                                {
+                                    <option value="@category.Id">@(category.ParentTitle is { } parent ? $"{parent} / {category.Title}" : category.Title)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="product-field"><label asp-for="Base.Price">قیمت (ریال)</label><input asp-for="Base.Price" class="form-control" required /></div>
+                        <div class="product-field"><label asp-for="Base.DiscountPrice">قیمت تخفیفی (ریال)</label><input asp-for="Base.DiscountPrice" class="form-control" /></div>
+                    </div>
+                    <div class="product-field"><label asp-for="Base.Description">توضیحات</label><textarea asp-for="Base.Description" class="form-control" rows="3"></textarea></div>
+                    <div class="product-flags">
+                        <label><input asp-for="Base.HasVariants" /> دارای تنوع</label>
+                        <label><input asp-for="Base.IsFeatured" /> محصول ویژه</label>
+                    </div>
+                    <button class="btn product-submit" disabled="@(Model.Categories.Length == 0)">ذخیرهٔ اطلاعات پایه</button>
+                </form>
+            </section>
+            <section id="specs" class="product-panel p-3">
+                <h2>مشخصات محصول</h2>
+                @if (Model.CanSaveDetails)
+                {
+                    <form method="post" asp-page-handler="Details" asp-route-id="@Model.ProductId">
+                        <div class="product-pair">
+                            <div class="product-field"><label asp-for="Details.Brand">برند</label><input asp-for="Details.Brand" class="form-control" /></div>
+                            <div class="product-field"><label asp-for="Details.BatchNumber">شماره بچ</label><input asp-for="Details.BatchNumber" class="form-control" /></div>
+                            <div class="product-field">
+                                <label asp-for="Details.ProductionDatePersian">تاریخ تولید (شمسی)</label>
+                                <div class="input-group">
+                                    <input asp-for="Details.ProductionDatePersian" type="text" dir="ltr" placeholder="۱۴۰۳/۰۱/۰۱" aria-describedby="persian-date-format" class="form-control" />
+                                    <button type="button" class="btn btn-outline-secondary" data-persian-date="Details_ProductionDatePersian" aria-label="انتخاب تاریخ تولید" aria-haspopup="dialog" hidden>انتخاب تاریخ</button>
+                                </div>
+                                <span asp-validation-for="Details.ProductionDatePersian" class="text-danger"></span>
+                            </div>
+                            <div class="product-field">
+                                <label asp-for="Details.ExpireDatePersian">تاریخ انقضا (شمسی)</label>
+                                <div class="input-group">
+                                    <input asp-for="Details.ExpireDatePersian" type="text" dir="ltr" placeholder="۱۴۰۴/۰۱/۰۱" aria-describedby="persian-date-format" class="form-control" />
+                                    <button type="button" class="btn btn-outline-secondary" data-persian-date="Details_ExpireDatePersian" aria-label="انتخاب تاریخ انقضا" aria-haspopup="dialog" hidden>انتخاب تاریخ</button>
+                                </div>
+                                <span asp-validation-for="Details.ExpireDatePersian" class="text-danger"></span>
+                            </div>
+                            <dialog id="persian-date-picker" dir="rtl" aria-labelledby="persian-date-title" class="border rounded p-3">
+                                <h3 id="persian-date-title" class="h6"></h3>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <label>سال<input id="persian-picker-year" type="text" inputmode="numeric" dir="ltr" maxlength="4" class="form-control" size="5" /></label>
+                                    <label>ماه<select id="persian-picker-month" class="form-select"></select></label>
+                                    <label>روز<select id="persian-picker-day" class="form-select"></select></label>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" id="persian-picker-apply" class="btn btn-primary">اعمال تاریخ</button>
+                                    <button type="button" id="persian-picker-clear" class="btn btn-outline-secondary">پاک کردن تاریخ</button>
+                                    <button type="button" id="persian-picker-cancel" class="btn btn-outline-secondary">انصراف</button>
+                                </div>
+                            </dialog>
+                            <small id="persian-date-format" class="text-muted">قالب: سال/ماه/روز؛ با ارقام فارسی یا انگلیسی. هر دو تاریخ اختیاری‌اند.</small>
+                            <div class="product-field"><label asp-for="Details.Height">ارتفاع</label><input asp-for="Details.Height" class="form-control" /></div>
+                            <div class="product-field"><label asp-for="Details.Length">طول</label><input asp-for="Details.Length" class="form-control" /></div>
+                            <div class="product-field"><label asp-for="Details.Width">عرض</label><input asp-for="Details.Width" class="form-control" /></div>
+                            <div class="product-field"><label asp-for="Details.Radius">شعاع</label><input asp-for="Details.Radius" class="form-control" /></div>
+                            <div class="product-field"><label asp-for="Details.Weight">وزن</label><input asp-for="Details.Weight" class="form-control" /></div>
+                            <div class="product-field"><label asp-for="Details.Material">جنس</label><input asp-for="Details.Material" class="form-control" /></div>
+                            <div class="product-field"><label asp-for="Details.CountryOfOrigin">کشور سازنده</label><input asp-for="Details.CountryOfOrigin" class="form-control" /></div>
+                        </div>
+                        <div class="product-field"><label asp-for="Details.ReturnConditions">شرایط بازگشت</label><textarea asp-for="Details.ReturnConditions" class="form-control"></textarea></div>
+                        <div class="product-field"><label asp-for="Details.WashingConditions">شرایط شست‌وشو</label><textarea asp-for="Details.WashingConditions" class="form-control"></textarea></div>
+                        <button class="btn product-submit">ذخیرهٔ مشخصات</button>
+                    </form>
+                }
+            </section>
+            <section id="colors" class="product-panel p-3">
+                <h2>رنگ‌ها</h2>
+                @if (Model.Colors.Length > 0)
+                {
+                    <ul class="list-group mb-3">
+                        @foreach (var color in Model.Colors)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>@color.ColorName · <bdi>@color.ColorCode</bdi></span>
+                                <form method="post" asp-page-handler="DeleteColor" asp-route-id="@Model.ProductId" asp-route-colorId="@color.Id" data-confirm="رنگ انتخاب‌شده حذف شود؟" data-confirm-action="حذف رنگ" data-confirm-danger="true">
+                                    <button class="btn btn-sm btn-outline-danger">حذف رنگ</button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                }
+                <form method="post" asp-page-handler="Color" asp-route-id="@Model.ProductId">
+                    <div class="product-pair">
+                        <div class="product-field"><label asp-for="Color.ColorName">نام رنگ</label><input asp-for="Color.ColorName" class="form-control" required /></div>
+                        <div class="product-field"><label asp-for="Color.ColorCode">کد رنگ (HEX)</label><input asp-for="Color.ColorCode" class="form-control" dir="ltr" placeholder="#B76E79" required /></div>
+                    </div>
+                    <button class="btn product-submit">ثبت رنگ</button>
+                </form>
+            </section>
+            <section id="variants" class="product-panel p-3">
+                <h2>تنوع‌های محصول (Variants)</h2>
+                @if (Model.Colors.Length == 0) { <p>برای ثبت تنوع، ابتدا یک رنگ ثبت کنید.</p> }
+                @foreach (var color in Model.Colors)
+                {
+                    <h3 class="h6 mt-3">@color.ColorName</h3>
+                    @if (Model.Variants[color.Id] is not { } rows) { <p>دریافت تنوع‌های این رنگ ممکن نشد.</p> }
+                    else if (rows.Length == 0) { <p>برای این رنگ تنوعی ثبت نشده است.</p> }
+                    else
+                    {
+                        <ul class="list-group mb-3">
+                            @foreach (var row in rows)
+                            {
+                                <li class="list-group-item d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                                    <span><bdi>@row.Sku</bdi> · شناسه @row.Id · @row.Price.ToString("N0") ریال · موجودی @row.StockQuantity</span>
+                                    <form method="post" asp-page-handler="DeleteVariant" asp-route-id="@Model.ProductId" asp-route-colorId="@color.Id" asp-route-variantId="@row.Id" data-confirm="تنوع انتخاب‌شده حذف شود؟" data-confirm-action="حذف تنوع" data-confirm-danger="true">
+                                        <button class="btn btn-sm btn-outline-danger">حذف تنوع</button>
+                                    </form>
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+                @if (Model.Colors.Length > 0)
+                {
+                    <form method="post" asp-page-handler="Variant" asp-route-id="@Model.ProductId">
+                        <div class="product-pair">
+                            <div class="product-field"><label asp-for="Variant.ProductColorId">رنگ</label><select asp-for="Variant.ProductColorId" class="form-select" required><option value="">انتخاب رنگ</option>@foreach (var color in Model.Colors) { <option value="@color.Id">@color.ColorName</option> }</select></div>
+                            <div class="product-field"><label asp-for="Variant.Sku">کد انبارداری (SKU)</label><input asp-for="Variant.Sku" class="form-control" dir="ltr" required /></div>
+                            <div class="product-field"><label asp-for="Variant.Barcode">شناسهٔ میله‌ای (Barcode)</label><input asp-for="Variant.Barcode" class="form-control" dir="ltr" /></div>
+                            <div class="product-field"><label asp-for="Variant.VariantName">نام تنوع</label><input asp-for="Variant.VariantName" class="form-control" /></div>
+                            <div class="product-field"><label asp-for="Variant.Size">اندازه</label><input asp-for="Variant.Size" class="form-control" /></div>
+                            <div class="product-field"><label asp-for="Variant.PriceOverride">قیمت اختصاصی (ریال)</label><input asp-for="Variant.PriceOverride" class="form-control" /></div>
+                            <div class="product-field"><label asp-for="Variant.Weight">وزن</label><input asp-for="Variant.Weight" class="form-control" /></div>
+                        </div>
+                        <div class="product-flags"><label><input asp-for="Variant.IsDefault" /> تنوع پیش‌فرض</label></div>
+                        <button class="btn product-submit">ثبت تنوع</button>
+                    </form>
+                }
+            </section>
+            <section id="images" class="product-panel p-3">
+                <h2>تصاویر محصول</h2>
+                <form method="post" enctype="multipart/form-data" asp-page-handler="UploadImage" asp-route-id="@Model.ProductId" class="mb-4">
+                    <div class="product-pair">
+                        <div class="product-field"><label asp-for="Image.File">فایل تصویر</label><input asp-for="Image.File" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" required /></div>
+                        <div class="product-field"><label asp-for="Image.ProductVariantId">تنوع محصول (اختیاری)</label><select asp-for="Image.ProductVariantId" class="form-select"><option value="">تصویر عمومی محصول</option>@foreach (var variant in Model.ImageVariants) { <option value="@variant.Id">@variant.Sku — @variant.Id</option> }</select></div>
+                        <div class="product-field"><label asp-for="Image.AltText">متن جایگزین</label><input asp-for="Image.AltText" class="form-control" /></div>
+                        <div class="product-field"><label asp-for="Image.SortOrder">ترتیب نمایش</label><input asp-for="Image.SortOrder" class="form-control" /></div>
+                    </div>
+                    <div class="product-flags"><label><input asp-for="Image.IsMain" /> تصویر اصلی</label></div>
+                    <button class="btn product-submit">ثبت تصویر</button>
+                </form>
+                @if (Model.ImageVariants.Any())
+                {
+                    <form method="get" action="@(Url.Page("./Edit", new { id = Model.ProductId }) + "#images")" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                        <label for="image-variant-filter">نمایش تصاویر</label>
+                        <select id="image-variant-filter" name="imageVariantId" class="form-select w-auto">
+                            <option value="">همهٔ تصاویر محصول</option>
+                            @foreach (var variant in Model.ImageVariants)
+                            {
+                                <option value="@variant.Id" selected="@(Model.ImageVariantId == variant.Id)">@variant.Sku — @variant.Id</option>
+                            }
+                        </select>
+                        <button class="btn btn-outline-secondary">نمایش</button>
+                    </form>
+                }
+                @if (Model.Images is { Length: 0 }) { <p>تصویری ثبت نشده است.</p> }
+                @if (Model.Images is { Length: > 0 } images)
+                {
+                    <ul class="list-group">
+                        @foreach (var image in images)
+                        {
+                            <li class="list-group-item d-flex flex-wrap align-items-center gap-3">
+                                @if (Model.GetImageUrl(image.Url) is { } imageUrl)
+                                {
+                                    <a href="@imageUrl" target="_blank" rel="noopener noreferrer"><img src="@imageUrl" alt="@(image.AltText ?? Model.ProductName ?? "تصویر محصول")" width="96" height="96" class="object-fit-contain" loading="lazy" /></a>
+                                }
+                                <span>شناسه @image.Id · ترتیب @image.SortOrder · @(image.ProductVariantId is int variantId ? $"تنوع {variantId}" : "عمومی")</span>
+                                @if (image.IsMain) { <span class="badge bg-success">اصلی</span> }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="SetMainImage" asp-route-id="@Model.ProductId" asp-route-imageId="@image.Id"><button class="btn btn-sm btn-outline-primary">تنظیم به‌عنوان اصلی</button></form>
+                                }
+                                <form method="post" asp-page-handler="DeleteImage" asp-route-id="@Model.ProductId" asp-route-imageId="@image.Id" data-confirm="این تصویر حذف شود؟" data-confirm-action="حذف تصویر" data-confirm-danger="true"><button class="btn btn-sm btn-outline-danger">حذف تصویر</button></form>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+            <partial name="_ProductRelations" model="Model" />
+            <section class="product-panel p-3">
+                <h2>حذف محصول</h2>
+                <form method="post" asp-page-handler="DeleteProduct" asp-route-id="@Model.ProductId" data-confirm="این محصول حذف شود؟" data-confirm-action="حذف محصول" data-confirm-danger="true">
+                    <button class="btn btn-outline-danger">حذف محصول</button>
+                </form>
+            </section>
+        </div>
+    }
+</div>

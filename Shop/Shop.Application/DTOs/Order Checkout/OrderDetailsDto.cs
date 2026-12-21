@@ -10,4 +10,5 @@ public class OrderDetailsDto
     public string? TrackingCode { get; set; }
     public string? CourierName { get; set; }
     public DateTime OrderDateUtc { get; set; }
+    public decimal FinalAmount { get; set; }
 }

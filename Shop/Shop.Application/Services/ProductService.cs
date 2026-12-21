@@ -32,7 +32,8 @@ public class ProductService(IUnitOfWork unitOfWork) : IProductService
             HasVariants = p.HasVariants,
             IsFeatured = p.IsFeatured,
             ViewCount = p.ViewCount,
-            CreateDateUtc = p.CreateDateUtc
+            CreateDateUtc = p.CreateDateUtc,
+            IsActive = p.IsActive
         });
     }
 
@@ -57,7 +58,8 @@ public class ProductService(IUnitOfWork unitOfWork) : IProductService
             HasVariants = product.HasVariants,
             IsFeatured = product.IsFeatured,
             ViewCount = product.ViewCount,
-            CreateDateUtc = product.CreateDateUtc
+            CreateDateUtc = product.CreateDateUtc,
+            IsActive = product.IsActive
         };
     }
 
@@ -100,6 +102,7 @@ public class ProductService(IUnitOfWork unitOfWork) : IProductService
         product.IsFeatured = dto.IsFeatured;
         product.IsActive = dto.IsActive;
         product.EditDateUtc = DateTime.UtcNow;
+        
 
         _unitOfWork.Repository<Product>().Update(product);
         return await _unitOfWork.CompleteAsync() > 0;

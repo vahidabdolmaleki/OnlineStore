@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Shop.Application.DTOs.Orders;
 using Shop.Application.Interfaces;
 using Shop.Domain.Enums;
@@ -106,6 +107,53 @@ public class OrdersController(IOrderService orderService) : ControllerBase
         catch (InvalidOperationException ex)
         {
             return BadRequest(new { Message = ex.Message });
+        }
+    }
+    public sealed record UndoDeliveryRequest(string? Reason);
+
+    //[Authorize(Policy = "ManageOrders")]
+    [HttpPost("{id:int}/undo-delivery")]
+    public async Task<IActionResult> UndoDelivery(int id,[FromBody] UndoDeliveryRequest request)
+    {
+        //todo OAuth
+        //var personIdClaim = User.FindFirst("person_id")?.Value;
+        var personId = 1;
+        //if (!int.TryParse(personIdClaim, out var personId) || personId <= 0)
+        //    return Forbid();
+
+        try
+        {
+            await orderService.UndoDeliveryAsync(id, request.Reason, personId);
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+    [HttpPost("{id:int}/undo-shipment")]
+    public async Task<IActionResult> UndoShipment(
+    int id,
+    [FromBody] UndoDeliveryRequest request,
+    [FromServices] IWebHostEnvironment environment)
+    {
+        if (!environment.IsDevelopment())
+            return NotFound();
+
+        const int testManagerPersonId = 1;
+
+        try
+        {
+            await orderService.UndoShipmentAsync(
+                id,
+                request.Reason,
+                testManagerPersonId);
+
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
     }
 

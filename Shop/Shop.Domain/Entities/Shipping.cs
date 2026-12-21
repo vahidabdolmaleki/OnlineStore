@@ -18,7 +18,9 @@ namespace Shop.Domain.Entities
 
         public DateTime? ShippedAtUtc { get; set; }
 
+        public ShippingStatus? StatusBeforeDelivery { get; set; }
         public DateTime? DeliveredAtUtc { get; set; }
+
 
         public string? Description { get; set; }
 

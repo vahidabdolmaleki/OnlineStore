@@ -1,0 +1,18 @@
+﻿@{
+    var successMessage = (ViewData["SuccessMessage"] as string)
+        ?? (TempData["SuccessMessage"] as string);
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" dir="rtl">
+        <div id="admin-success-toast" class="toast" role="status"
+             aria-live="polite" aria-atomic="true">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="toast-body">@successMessage</div>
+                <button type="button" class="btn-close mx-2"
+                        data-bs-dismiss="toast" aria-label="بستن"></button>
+            </div>
+        </div>
+    </div>
+}

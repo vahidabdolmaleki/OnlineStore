@@ -17,9 +17,11 @@ public interface IOrderService
     Task MarkShippedAsync(int orderId, string trackingCode, string courierName);
     Task MarkDeliveredAsync(int orderId);
     //
-    //todo دریافت جزییات یک سفارش برای نمایش به کاربر
-    // Task<OrderDto> GetOrderDetailsAsync(int orderId);
+
     // متدهای جدید برای مدیریت و ویرایش:
     Task UpdateOrderStatusAsync(int orderId, OrderStatus newStatus);    
     Task UpdateShippingInfoAsync(int orderId, UpdateShippingDto updateDto);
+    Task UndoDeliveryAsync(int orderId, string? reason, int changedByPersonId);
+    Task UndoShipmentAsync(int orderId, string? reason, int changedByPersonId);
+
 }

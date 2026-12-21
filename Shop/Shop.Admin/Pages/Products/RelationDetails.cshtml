@@ -1,0 +1,35 @@
+@page "{productId:int}/{relationId:int}"
+@model Shop.Admin.Pages.Products.RelationDetailsModel
+@using Shop.Admin.Pages.Products
+@{ ViewData["Title"] = "جزئیات رابطه"; }
+<link rel="stylesheet" href="~/css/admin-products.css" asp-append-version="true" />
+<div class="product-admin" dir="rtl" lang="fa">
+    <header class="product-head">
+        <h1>جزئیات رابطه</h1>
+        <a asp-page="/Products/Edit" asp-route-id="@Model.ProductId" asp-route-relationType="@Model.RelationTypeFilter" asp-fragment="relations" class="btn btn-outline-secondary">بازگشت به محصولات مرتبط</a>
+    </header>
+    @if (Model.Error is { } error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+    @if (Model.Relation is { } row)
+    {
+        <section class="product-panel p-3">
+            <h2>@row.RelatedProductName</h2>
+            <dl class="row mb-0 mt-3">
+                <dt class="col-sm-4">شناسهٔ رابطه</dt><dd class="col-sm-8">@row.Id</dd>
+                <dt class="col-sm-4">شناسهٔ محصول مبدأ</dt><dd class="col-sm-8">@row.ProductId</dd>
+                <dt class="col-sm-4">شناسهٔ محصول مقصد</dt><dd class="col-sm-8">@row.RelatedProductId</dd>
+                <dt class="col-sm-4">نامک (Slug)</dt><dd class="col-sm-8"><bdi>@(row.RelatedProductSlug ?? "—")</bdi></dd>
+                <dt class="col-sm-4">نوع رابطه</dt><dd class="col-sm-8">@EditModel.RelationTypes.GetValueOrDefault(row.RelationType, "نوع ناشناخته")</dd>
+                <dt class="col-sm-4">ترتیب نمایش</dt><dd class="col-sm-8">@row.SortOrder</dd>
+                <dt class="col-sm-4">وضعیت رابطه</dt><dd class="col-sm-8">@(row.IsActive ? "فعال" : "غیرفعال")</dd>
+                <dt class="col-sm-4">قیمت</dt><dd class="col-sm-8">@row.RelatedProductPrice.ToString("N0") ریال</dd>
+                @if (row.RelatedProductDiscountPrice is > 0)
+                {
+                    <dt class="col-sm-4">قیمت با تخفیف</dt><dd class="col-sm-8">@row.RelatedProductDiscountPrice.Value.ToString("N0") ریال</dd>
+                }
+            </dl>
+        </section>
+    }
+</div>

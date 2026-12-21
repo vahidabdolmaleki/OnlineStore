@@ -1,0 +1,96 @@
+﻿@page
+@model Shop.Admin.Pages.Orders.IndexModel
+@{
+    ViewData["Title"] = "سفارش‌ها";
+    // ViewData["SuccessMessage"] = "پیام آزمایشی پنل";
+}
+
+<section dir="rtl">
+    <h1 class="mb-3">سفارش‌ها</h1>
+
+    @if (Model.ErrorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+    else if (Model.Result is { } result)
+    {
+        if (result.Items.Count == 0)
+        {
+            <p>سفارشی با این فیلترها پیدا نشد.</p>
+        }
+        else
+        {
+            <p>تعداد کل سفارش‌های مطابق فیلتر: @result.TotalCount</p>
+
+            <div class="table-responsive">
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">شناسه</th>
+                                <th scope="col" class="d-none d-md-table-cell">شماره سفارش</th>
+                                <th scope="col" class="d-none d-md-table-cell">مشتری</th>
+                                <th scope="col">وضعیت سفارش</th>
+                                <th scope="col" class="d-none d-md-table-cell">وضعیت پرداخت</th>
+                                <th scope="col">مبلغ نهایی</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in result.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-page="./Details"
+                                           asp-route-id="@order.Id"
+                                           aria-label="جزئیات سفارش @order.Id">@order.Id</a>
+                                    </td>
+
+                                    <td class="d-none d-md-table-cell">
+                                        <bdi dir="ltr">@order.OrderNumber</bdi>
+                                    </td>
+                                    <td class="d-none d-md-table-cell">@order.CustomerName</td>
+                                    <td>@OrderStatusLabel(order.Status)</td>
+                                    <td class="d-none d-md-table-cell">
+                                        @PaymentStatusLabel(order.PaymentStatus)
+                                    </td>
+
+                                    <td class="text-nowrap">
+                                        <bdi dir="ltr">@(order.FinalAmount.ToString("N0"))</bdi> ریال
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        }
+    }
+@functions {
+    private static string OrderStatusLabel(int status) => status switch
+    {
+        1 => "در انتظار تأیید",
+        2 => "تأیید شده",
+        3 => "در حال پردازش",
+        4 => "آمادهٔ ارسال",
+        5 => "ارسال شده",
+        6 => "تحویل شده",
+        7 => "لغو شده",
+        8 => "مرجوع شده",
+        9 => "وجه بازپرداخت شده",
+        _ => $"نامشخص ({status})"
+    };
+
+    private static string PaymentStatusLabel(int status) => status switch
+    {
+        1 => "پرداخت نشده",
+        2 => "در انتظار پرداخت",
+        3 => "پرداخت شده",
+        4 => "پرداخت ناموفق",
+        5 => "بازپرداخت شده",
+        6 => "بازپرداخت جزئی",
+        _ => $"نامشخص ({status})"
+    };
+}
+
+</section>

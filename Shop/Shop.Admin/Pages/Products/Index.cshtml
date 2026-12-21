@@ -1,0 +1,128 @@
+@page
+@model Shop.Admin.Pages.Products.IndexModel
+@{ ViewData["Title"] = "مدیریت محصولات"; }
+<link rel="stylesheet" href="~/css/admin-products.css" asp-append-version="true" />
+<div class="product-admin" dir="rtl" lang="fa">
+    <header class="product-head">
+        <div>
+            <h1>ثبت محصولات</h1>
+            <p>محصول جدید را ثبت کنید و محصولات را در جدول بررسی کنید.</p>
+        </div>
+        @if (Model.ListError is null)
+        {
+            <div class="product-stat"><b>@Model.Products.Length</b><span>کل محصولات</span></div>
+        }
+    </header>
+    <div class="product-grid">
+        <section class="product-panel" aria-labelledby="product-form-title">
+            <h2 id="product-form-title">محصول جدید</h2>
+            @if (Model.CategoryError is { } categoryError)
+            {
+                <partial name="_OperationError" model="categoryError" />
+            }
+            @if (Model.CreateError is { } createError)
+            {
+                <partial name="_OperationError" model="createError" />
+            }
+            <form method="post" asp-page="./Index">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="product-field">
+                    <label asp-for="Input.Name">نام محصول</label><input asp-for="Input.Name" class="form-control" placeholder="مثلاً کتری برقی استیل" required />
+                    <span asp-validation-for="Input.Name" class="text-danger"></span>
+                </div>
+                <div class="product-pair">
+                    <div class="product-field">
+                        <label asp-for="Input.Code">کد محصول</label><input asp-for="Input.Code" class="form-control" dir="ltr" required />
+                        <span asp-validation-for="Input.Code" class="text-danger"></span>
+                    </div>
+                    <div class="product-field">
+                        <label asp-for="Input.Slug">نامک</label><input asp-for="Input.Slug" class="form-control" dir="ltr" required />
+                        <span asp-validation-for="Input.Slug" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="product-field">
+                    <label asp-for="Input.CategoryId">دسته‌بندی</label>
+                    <select asp-for="Input.CategoryId" class="form-select" required>
+                        <option value="">انتخاب دسته‌بندی</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Id">@(category.ParentTitle is { } parent ? $"{parent} / {category.Title}" : category.Title)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.CategoryId" class="text-danger"></span>
+                </div>
+                <div class="product-pair">
+                    <div class="product-field">
+                        <label asp-for="Input.Price">قیمت (ریال)</label><input asp-for="Input.Price" class="form-control" inputmode="numeric" dir="ltr" required />
+                        <span asp-validation-for="Input.Price" class="text-danger"></span>
+                    </div>
+                    <div class="product-field">
+                        <label asp-for="Input.DiscountPrice">قیمت تخفیفی (ریال)</label><input asp-for="Input.DiscountPrice" class="form-control" inputmode="numeric" dir="ltr" />
+                        <span asp-validation-for="Input.DiscountPrice" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="product-field">
+                    <label asp-for="Input.Description">توضیحات</label><textarea asp-for="Input.Description" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="product-flags">
+                    <label><input asp-for="Input.HasVariants" /> دارای تنوع</label>
+                    <label><input asp-for="Input.IsFeatured" /> محصول ویژه</label>
+                </div>
+                @if (Model.CategoryError is null && Model.Categories.Length == 0)
+                {
+                    <p>برای ثبت محصول ابتدا یک دسته‌بندی ایجاد کنید.</p>
+                }
+                <button type="submit" class="btn product-submit" disabled="@(Model.Categories.Length == 0)">ثبت محصول</button>
+            </form>
+        </section>
+        <section class="product-panel product-list" aria-labelledby="product-list-title">
+            <div class="product-list-head">
+                <h2 id="product-list-title">محصولات</h2>
+                <div class="product-search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+                    <input type="search" class="form-control" id="product-search" aria-label="جست‌وجوی محصولات" placeholder="جست‌وجو در نام یا کد" />
+                </div>
+            </div>
+            @if (Model.ListError is { } listError)
+            {
+                <partial name="_OperationError" model="listError" />
+            }
+            else if (Model.Products.Length == 0)
+            {
+                <p class="product-empty"><strong>هنوز محصولی ثبت نشده است.</strong></p>
+            }
+            else
+            {
+                <div class="product-table-wrap">
+                    <table class="product-table">
+                        <thead><tr><th scope="col">شناسه محصول</th><th scope="col">محصول</th><th scope="col">دسته‌بندی</th><th scope="col">قیمت (ریال)</th><th scope="col">ویژه</th><th scope="col">عملیات</th></tr></thead>
+                        <tbody>
+                            @foreach (var item in Model.Products)
+                            {
+                                <tr data-product-row data-search="@item.Name @item.Code">
+                                    <td data-label="شناسه محصول"><bdi>@item.Id</bdi></td>
+                                    <td class="product-name" data-label="محصول"><strong>@item.Name</strong><bdi>@item.Code</bdi></td>
+                                    <td data-label="دسته‌بندی"><span class="product-category">@(item.CategoryName ?? "—")</span></td>
+                                    <td class="product-price" data-label="قیمت (ریال)">
+                                        @if (item.DiscountPrice > 0)
+                                        {
+                                            <del>@item.Price.ToString("N0")</del><br /><strong>@item.DiscountPrice.ToString("N0")</strong>
+                                        }
+                                        else { @item.Price.ToString("N0") }
+                                    </td>
+                                    <td data-label="ویژه">
+                                        @if (item.IsFeatured) { <span class="product-pill">ویژه</span> }
+                                        else { <span>—</span> }
+                                    </td>
+                                    <td data-label="عملیات"><a asp-page="./Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" aria-label="ویرایش @item.Name">ویرایش</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p id="product-no-match" class="product-empty" role="status" hidden>محصولی با این عبارت پیدا نشد.</p>
+            }
+        </section>
+    </div>
+</div>
+<script src="~/js/admin-products.js" asp-append-version="true" defer></script>

@@ -435,6 +435,83 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
             isolationLevel: IsolationLevel.Serializable);
     }
 
+    public async Task UndoShipmentAsync(
+    int orderId, string? reason, int changedByPersonId)
+    {
+        if (orderId <= 0)
+            throw new InvalidOperationException("شناسه سفارش نامعتبر است.");
+
+        if (changedByPersonId <= 0)
+            throw new InvalidOperationException("شناسه مدیر نامعتبر است.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new InvalidOperationException("دلیل اصلاح ثبت ارسال الزامی است.");
+
+        var description = $"ثبت ارسال سفارش اصلاح شد. دلیل: {reason.Trim()}";
+
+        await uow.ExecuteInTransactionAsync(
+            async token =>
+            {
+                token.ThrowIfCancellationRequested();
+
+                var order = await uow.Repository<Order>()
+                    .GetFirstOrDefaultAsync(x => x.Id == orderId && x.IsActive)
+                    ?? throw new InvalidOperationException("سفارش یافت نشد.");
+
+                if (order.Status != OrderStatus.Shipped || order.DeliveredAtUtc.HasValue)
+                    throw new InvalidOperationException(
+                        "فقط ثبت ارسال سفارش ارسال‌شده‌ای که تحویل نشده قابل اصلاح است.");
+
+                var shippingRepository = uow.Repository<Shipping>();
+
+                var activeRows = (await shippingRepository.GetAsync(
+                    x => x.OrderId == orderId && x.IsActive))
+                    .Take(2)
+                    .ToList();
+
+                if (activeRows.Count != 1)
+                    throw new InvalidOperationException(
+                        "برای اصلاح ثبت ارسال، سفارش باید دقیقاً یک مرسوله فعال داشته باشد.");
+
+                var shippingId = activeRows[0].Id;
+                var shipping = await shippingRepository.GetFirstOrDefaultAsync(
+                    x => x.Id == shippingId && x.OrderId == orderId && x.IsActive)
+                    ?? throw new InvalidOperationException("مرسوله یافت نشد.");
+
+                if (shipping.Status != ShippingStatus.Shipped ||
+                    shipping.DeliveredAtUtc.HasValue)
+                {
+                    throw new InvalidOperationException(
+                        "وضعیت فعلی مرسوله اجازه اصلاح ثبت ارسال را نمی‌دهد.");
+                }
+
+                var now = DateTime.UtcNow;
+
+                order.Status = OrderStatus.ReadyToShip;
+                order.TrackingCode = null;
+                order.CourierName = null;
+                order.ShippedAtUtc = null;
+                order.EditDateUtc = now;
+
+                shipping.IsActive = false;
+                shipping.EditDateUtc = now;
+
+                await uow.Repository<OrderStatusHistory>()
+                    .AddAsync(new OrderStatusHistory
+                    {
+                        OrderId = order.Id,
+                        Status = OrderStatus.ReadyToShip,
+                        Description = description,
+                        ChangedByPersonId = changedByPersonId,
+                        CreateDateUtc = now,
+                        IsActive = true
+                    });
+
+                token.ThrowIfCancellationRequested();
+                await uow.CompleteAsync();
+            },
+            isolationLevel: IsolationLevel.Serializable);
+    }
 
     public async Task MarkDeliveredAsync(int orderId)
     {
@@ -492,9 +569,10 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
 
                 order.Status = OrderStatus.Delivered;
                 order.DeliveredAtUtc = now;
-
+                shipping.StatusBeforeDelivery = shipping.Status;
                 shipping.Status = ShippingStatus.Delivered;
                 shipping.DeliveredAtUtc = now;
+
 
                 await uow.Repository<OrderStatusHistory>()
                     .AddAsync(new OrderStatusHistory
@@ -502,6 +580,87 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
                         OrderId = order.Id,
                         Status = OrderStatus.Delivered,
                         Description = "تحویل سفارش به مشتری ثبت شد.",
+                        IsActive = true
+                    });
+
+                token.ThrowIfCancellationRequested();
+                await uow.CompleteAsync();
+            },
+            isolationLevel: IsolationLevel.Serializable);
+    }
+    public async Task UndoDeliveryAsync(int orderId,string? reason,int changedByPersonId)
+    {
+        if (orderId <= 0)
+            throw new InvalidOperationException("شناسه سفارش نامعتبر است.");
+
+        if (changedByPersonId <= 0)
+            throw new InvalidOperationException("شناسه مدیر نامعتبر است.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new InvalidOperationException("دلیل اصلاح ثبت تحویل الزامی است.");
+
+        var description = $"ثبت تحویل سفارش اصلاح شد. دلیل: {reason.Trim()}";
+
+        await uow.ExecuteInTransactionAsync(
+            async token =>
+            {
+                token.ThrowIfCancellationRequested();
+
+                var order = await uow.Repository<Order>()
+                    .GetFirstOrDefaultAsync(x => x.Id == orderId && x.IsActive)
+                    ?? throw new InvalidOperationException("سفارش یافت نشد.");
+
+                if (order.Status != OrderStatus.Delivered)
+                    throw new InvalidOperationException(
+                        "فقط ثبت تحویل سفارش تحویل‌شده را می‌توان برگرداند.");
+
+                var shippingRepository = uow.Repository<Shipping>();
+
+                var rows = (await shippingRepository.GetAsync(
+                        x => x.OrderId == orderId && x.IsActive))
+                    .Take(2)
+                    .ToList();
+
+                if (rows.Count == 0)
+                    throw new InvalidOperationException(
+                        "برای این سفارش هنوز مرسوله‌ای ثبت نشده است.");
+
+                if (rows.Count > 1)
+                    throw new InvalidOperationException(
+                        "این سفارش چند مرسوله دارد و بسته باید جداگانه مشخص شود.");
+
+                var shippingId = rows[0].Id;
+                var shipping = await shippingRepository.GetFirstOrDefaultAsync(
+                    x => x.Id == shippingId && x.OrderId == orderId && x.IsActive)
+                    ?? throw new InvalidOperationException("مرسوله یافت نشد.");
+
+                if (shipping.Status != ShippingStatus.Delivered)
+                    throw new InvalidOperationException(
+                        "وضعیت فعلی مرسوله اجازه برگشت ثبت تحویل را نمی‌دهد.");
+
+                if (shipping.StatusBeforeDelivery is not ShippingStatus previousStatus)
+                    throw new InvalidOperationException(
+                        "وضعیت مرسوله پیش از ثبت تحویل در دسترس نیست.");
+
+                if (previousStatus is not (ShippingStatus.Shipped or ShippingStatus.InTransit))
+                    throw new InvalidOperationException(
+                        "وضعیت ذخیره‌شده مرسوله پیش از تحویل معتبر نیست.");
+
+                order.Status = OrderStatus.Shipped;
+                order.DeliveredAtUtc = null;
+
+                shipping.Status = previousStatus;
+                shipping.DeliveredAtUtc = null;
+                shipping.StatusBeforeDelivery = null;
+
+                await uow.Repository<OrderStatusHistory>()
+                    .AddAsync(new OrderStatusHistory
+                    {
+                        OrderId = order.Id,
+                        Status = OrderStatus.Shipped,
+                        Description = description,
+                        ChangedByPersonId = changedByPersonId,
+                        CreateDateUtc = DateTime.UtcNow,
                         IsActive = true
                     });
 
@@ -578,7 +737,8 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
             PaymentStatus = order.PaymentStatus.ToString(),
             TrackingCode = order.TrackingCode,
             CourierName = order.CourierName,
-            OrderDateUtc = order.OrderDateUtc
+            OrderDateUtc = order.OrderDateUtc,
+            FinalAmount = order.FinalAmount
         };
     }
     

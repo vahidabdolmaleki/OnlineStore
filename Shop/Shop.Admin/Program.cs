@@ -2,6 +2,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddHttpClient("ShopApi", client =>
+{
+    var baseUrl = builder.Configuration["ShopApi:BaseUrl"]
+        ?? throw new InvalidOperationException("ShopApi:BaseUrl تنظیم نشده است.");
+
+    client.BaseAddress = new Uri(baseUrl);
+});
 
 var app = builder.Build();
 

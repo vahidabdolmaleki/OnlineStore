@@ -1,0 +1,44 @@
+@model Shop.Admin.Pages.Products.EditModel
+@using Shop.Admin.Pages.Products
+<section id="relations" class="product-panel p-3">
+    <h2>محصولات مرتبط</h2>
+    <form method="post" asp-page-handler="AddRelation" asp-route-id="@Model.ProductId" class="mb-4">
+        <div class="product-pair">
+            <div class="product-field"><label asp-for="Relation.RelatedProductId">شناسهٔ محصول مقصد</label><input asp-for="Relation.RelatedProductId" class="form-control" min="1" required /></div>
+            <div class="product-field"><label asp-for="Relation.RelationType">نوع رابطه</label><select asp-for="Relation.RelationType" class="form-select" required><option value="">انتخاب نوع رابطه</option>@foreach (var type in EditModel.RelationTypes) { <option value="@type.Key">@type.Value</option> }</select></div>
+            <div class="product-field"><label asp-for="Relation.SortOrder">ترتیب نمایش</label><input asp-for="Relation.SortOrder" class="form-control" required /></div>
+        </div>
+        <button class="btn product-submit">ثبت رابطه</button>
+    </form>
+    <form method="get" action="@(Url.Page("./Edit", new { id = Model.ProductId }) + "#relations")" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <label for="relation-type-filter">نوع رابطه</label>
+        <select name="relationType" id="relation-type-filter" class="form-select w-auto">
+            <option value="">همهٔ انواع</option>
+            @foreach (var type in EditModel.RelationTypes) { <option value="@type.Key" selected="@(Model.RelationTypeFilter == type.Key)">@type.Value</option> }
+        </select>
+        <button class="btn btn-outline-secondary">نمایش</button>
+    </form>
+    @if (Model.Relations is { Length: 0 }) { <p>رابطه‌ای برای نمایش وجود ندارد.</p> }
+    @if (Model.Relations is { Length: > 0 } relations)
+    {
+        <ul class="list-group">
+            @foreach (var row in relations)
+            {
+                <li class="list-group-item d-flex flex-wrap gap-3 align-items-center">
+                    @if (Model.GetImageUrl(row.RelatedProductMainImageUrl) is { } thumbnail)
+                    { <img src="@thumbnail" alt="" width="64" height="64" class="object-fit-contain" loading="lazy" /> }
+                    <div>
+                        <strong>@row.RelatedProductName</strong> · شناسهٔ محصول @row.RelatedProductId
+                        <div>@EditModel.RelationTypes.GetValueOrDefault(row.RelationType, "نوع ناشناخته") · ترتیب @row.SortOrder · @row.RelatedProductPrice.ToString("N0") ریال
+                            @if (row.RelatedProductDiscountPrice is > 0) { <span> · قیمت با تخفیف: @row.RelatedProductDiscountPrice.Value.ToString("N0") ریال</span> }
+                        </div>
+                    </div>
+                    <a class="btn btn-sm btn-outline-secondary" asp-page="/Products/RelationDetails" asp-route-productId="@Model.ProductId" asp-route-relationId="@row.Id" asp-route-relationType="@Model.RelationTypeFilter">جزئیات رابطه</a>
+                    <form method="post" asp-page-handler="DeleteRelation" asp-route-id="@Model.ProductId" asp-route-relationId="@row.Id" data-confirm="فقط رابطه حذف شود؟ محصول مقصد حذف نمی‌شود." data-confirm-action="حذف رابطه" data-confirm-danger="true">
+                        <button class="btn btn-sm btn-outline-danger">حذف رابطه</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</section>

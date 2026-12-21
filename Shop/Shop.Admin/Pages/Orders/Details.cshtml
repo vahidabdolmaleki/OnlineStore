@@ -1,0 +1,265 @@
+﻿@page "{id:int}"
+@model Shop.Admin.Pages.Orders.DetailsModel
+@{
+    ViewData["Title"] = "جزئیات سفارش";
+
+    ViewData["SuccessMessage"] = Model.ShippingSuccessMessage
+    ?? (TempData["UndoShipmentSuccess"] as string);
+
+
+    var hasShippingFieldErrors = ViewData.ModelState.Any(entry =>
+        entry.Key.StartsWith("Shipping.", System.StringComparison.Ordinal) &&
+        entry.Value.Errors.Count > 0);
+
+    var isShippingFormPost =
+        string.Equals(Request.Method, "POST", System.StringComparison.OrdinalIgnoreCase) &&
+        (Request.Query["handler"].ToString() is "Ship" or "UpdateShipping");
+}
+
+<div dir="rtl">
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <h1 class="h3 mb-0">
+            جزئیات سفارش
+            @if (Model.Order is { } headerOrder)
+            {
+                <bdi dir="ltr">#@headerOrder.Id</bdi>
+            }
+        </h1>
+
+        <a asp-page="./Index" class="btn btn-outline-secondary btn-sm">
+            بازگشت به سفارش‌ها
+        </a>
+    </header>
+
+    @if (Model.ErrorMessage is { } error)
+    {
+        <partial name="_OperationError" model="error" />
+    }
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+    @if (Model.Order is { } order)
+    {
+        var status = order.Status switch
+        {
+            "Pending" => "در انتظار بررسی",
+            "Confirmed" => "تأیید شده",
+            "Processing" => "در حال پردازش",
+            "ReadyToShip" => "آمادهٔ ارسال",
+            "Shipped" => "ارسال شده",
+            "Delivered" => "تحویل شده",
+            "Cancelled" => "لغو شده",
+            "Returned" => "مرجوع شده",
+            "Refunded" => "وجه بازپرداخت شده",
+            _ => order.Status
+        };
+
+        var paymentStatus = order.PaymentStatus switch
+        {
+            "Unpaid" => "پرداخت نشده",
+            "Pending" => "در انتظار پرداخت",
+            "Paid" => "پرداخت شده",
+            "Failed" => "پرداخت ناموفق",
+            "Refunded" => "بازپرداخت شده",
+            "PartiallyRefunded" => "بازپرداخت جزئی",
+            _ => order.PaymentStatus
+        };
+
+        // خلاصهٔ ارسال معیار نمایشی پنل است؛ اعتبارسنجی مرسوله با API است.
+        var hasShippingSummary =
+            !string.IsNullOrWhiteSpace(order.TrackingCode) ||
+            !string.IsNullOrWhiteSpace(order.CourierName);
+
+        var canShip =
+            order.PaymentStatus == "Paid" &&
+            (order.Status is "Confirmed" or "Processing" or "ReadyToShip") &&
+            !hasShippingSummary;
+
+        var showDeliveryActions = hasShippingSummary && order.Status == "Shipped";
+        var showUndoDelivery = hasShippingSummary && order.Status == "Delivered";
+
+        <section class="card mb-3" aria-labelledby="order-summary-heading">
+            <div class="card-body p-3 p-md-4">
+                <h2 id="order-summary-heading" class="h5 mb-3">خلاصهٔ سفارش</h2>
+
+                <dl class="row g-3 mb-0">
+                    <div class="col-6 col-lg">
+                        <dt class="small text-muted fw-normal">وضعیت سفارش</dt>
+                        <dd class="mb-0 fw-semibold">@status</dd>
+                    </div>
+                    <div class="col-6 col-lg">
+                        <dt class="small text-muted fw-normal">وضعیت پرداخت</dt>
+                        <dd class="mb-0 fw-semibold">@paymentStatus</dd>
+                    </div>
+                    <div class="col-6 col-lg">
+                        <dt class="small text-muted fw-normal">مبلغ کل</dt>
+                        <dd class="mb-0 fw-bold">@order.FinalAmount.ToString("N0") ریال</dd>
+                    </div>
+                    <div class="col-6 col-lg">
+                        <dt class="small text-muted fw-normal">شناسهٔ مشتری</dt>
+                        <dd class="mb-0">@order.PersonId</dd>
+                    </div>
+                    <div class="col-12 col-lg">
+                        <dt class="small text-muted fw-normal">تاریخ ثبت (UTC)</dt>
+                        <dd class="mb-0">
+                            <bdi dir="ltr">@order.OrderDateUtc.ToString("yyyy-MM-dd HH:mm")</bdi>
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="order-shipping-heading">
+            <div class="card-body p-3 p-md-4">
+                <h2 id="order-shipping-heading" class="h5 mb-3">ارسال و تحویل</h2>
+
+                @if (hasShippingSummary)
+                {
+                    <dl class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <dt class="small text-muted fw-normal">شرکت حمل</dt>
+                            <dd class="mb-0 text-break">
+                                @(string.IsNullOrWhiteSpace(order.CourierName) ? "ثبت نشده" : order.CourierName)
+                            </dd>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <dt class="small text-muted fw-normal">کد رهگیری</dt>
+                            <dd class="mb-0 text-break">
+                                <bdi dir="ltr">@(string.IsNullOrWhiteSpace(order.TrackingCode) ? "—" : order.TrackingCode)</bdi>
+                            </dd>
+                        </div>
+                    </dl>
+                }
+
+                @if (showDeliveryActions)
+                {
+                    <form method="post"
+                          asp-page="./Details"
+                          asp-route-id="@order.Id"
+                          asp-page-handler="Deliver"
+                          data-confirm="با تأیید، سفارش به‌عنوان تحویل‌شده به مشتری ثبت می‌شود. آیا ادامه می‌دهید؟"
+                          data-confirm-action="ثبت تحویل"
+                          class="mb-3">
+                        <button type="submit" class="btn btn-success">ثبت تحویل</button>
+                    </form>
+                }
+
+                @if (canShip || hasShippingSummary)
+                {
+                    var shippingAction = canShip ? "Ship" : "UpdateShipping";
+                    var shippingButton = canShip ? "ثبت ارسال" : "ذخیرهٔ تغییرات";
+                    var shippingConfirm = canShip
+                        ? "با تأیید، اطلاعات مرسوله ثبت می‌شود و سفارش به وضعیت «ارسال شده» می‌رود. آیا ادامه می‌دهید؟"
+                        : "اطلاعات شرکت حمل و کد رهگیری به‌روزرسانی می‌شوند. آیا تغییرات ذخیره شوند؟";
+
+                    <details class="border rounded p-3"
+                             open="@(canShip || hasShippingFieldErrors || isShippingFormPost)">
+                        <summary class="fw-semibold">
+                            @(canShip ? "ثبت اطلاعات ارسال" : "ویرایش اطلاعات مرسوله")
+                        </summary>
+
+                        <form method="post"
+                              asp-page="./Details"
+                              asp-route-id="@order.Id"
+                              asp-page-handler="@shippingAction"
+                              data-confirm="@shippingConfirm"
+                              data-confirm-action="@shippingButton"
+                              class="mt-3">
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-md-6">
+                                    <label asp-for="Shipping.CourierName" class="form-label">شرکت حمل</label>
+                                    <input asp-for="Shipping.CourierName" class="form-control" />
+                                    <span asp-validation-for="Shipping.CourierName" class="text-danger"></span>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label asp-for="Shipping.TrackingCode" class="form-label">کد رهگیری</label>
+                                    <input asp-for="Shipping.TrackingCode" class="form-control" dir="ltr" />
+                                    <span asp-validation-for="Shipping.TrackingCode" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <button type="submit"
+                                    class="@(canShip ? "btn btn-primary" : "btn btn-outline-primary")">
+                                @shippingButton
+                            </button>
+                        </form>
+                    </details>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">اطلاعات مرسوله ثبت نشده است.</p>
+                }
+
+                @if (showDeliveryActions || showUndoDelivery)
+                {
+                    var undoShipment = showDeliveryActions;
+                    var undoHandler = undoShipment ? "UndoShipment" : "UndoDelivery";
+                    var undoTitle = undoShipment
+                        ? "اصلاح ثبت اشتباه ارسال"
+                        : "اصلاح ثبت اشتباه تحویل";
+                    var undoButton = undoShipment
+                        ? "بازگرداندن به آمادهٔ ارسال"
+                        : "بازگرداندن به ارسال‌شده";
+                    var undoConfirm = undoShipment
+                        ? "با تأیید، ثبت ارسال اصلاح می‌شود و سفارش به وضعیت «آمادهٔ ارسال» برمی‌گردد. این کار ارسال واقعی مرسوله را لغو نمی‌کند. آیا ادامه می‌دهید؟"
+                        : "با تأیید، ثبت تحویل اصلاح می‌شود و سفارش به وضعیت «ارسال شده» برمی‌گردد. این کار ارسال واقعی مرسوله را لغو نمی‌کند. آیا ادامه می‌دهید؟";
+
+                    <details class="border-top pt-3 mt-3">
+                        <summary class="small text-muted">@undoTitle</summary>
+
+                        <form method="post"
+                              asp-page="./Details"
+                              asp-route-id="@order.Id"
+                              asp-page-handler="@undoHandler"
+                              novalidate
+                              data-confirm="@undoConfirm"
+                              data-confirm-action="@undoButton"
+                              data-confirm-danger="true"
+                              class="mt-3"
+                              style="max-width: 32rem;">
+                            @if (undoShipment)
+                            {
+                                <input type="hidden" name="orderId" value="@order.Id" />
+                            }
+
+                            <div class="mb-3">
+                                <label for="order-undo-reason" class="form-label">دلیل اصلاح</label>
+
+                                <textarea id="order-undo-reason"
+                                          name="reason"
+                                          class="form-control"
+                                          rows="2"
+                                          aria-describedby="order-undo-reason-error"
+                                          data-undo-reason
+                                          required></textarea>
+
+                                <div id="order-undo-reason-error" class="invalid-feedback" role="alert">
+                                    لطفاً دلیل اصلاح را وارد کنید.
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                @undoButton
+                            </button>
+                        </form>
+                    </details>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+
+
+@section Scripts {
+    <script>
+        (() => {
+            const toast = document.getElementById('shipping-toast');
+            const bootstrapApi = Reflect.get(window, 'bootstrap');
+
+            if (toast && bootstrapApi?.Toast) {
+                bootstrapApi.Toast.getOrCreateInstance(toast).show();
+            }
+        })();
+    </script>
+}

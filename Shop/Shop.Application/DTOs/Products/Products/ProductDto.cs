@@ -15,4 +15,5 @@ public class ProductDto
     public bool IsFeatured { get; set; }
     public int ViewCount { get; set; }
     public DateTime CreateDateUtc { get; set; }
+    public bool IsActive { get; set; }
 }
