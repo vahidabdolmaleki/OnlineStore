@@ -340,7 +340,7 @@
     };
 
     private static DateTime ToTehran(DateTime utc) =>
-        DateTime.SpecifyKind(utc, DateTimeKind.Utc).AddHours(3.5);
+        Shop.Admin.TehranDate.Local(utc);
 
     // تاریخ پیش‌فرض/خالی (سال ۰۰۰۱) یا خارج از بازهٔ تقویم شمسی
     private static bool IsValidDate(DateTime utc) => utc.Year >= 1000;

@@ -60,49 +60,82 @@ public class CategoryService(IUnitOfWork unitOfWork) : ICategoryService
 
     public async Task<int> CreateAsync(CreateCategoryDto dto)
     {
-        var category = new Category
+        var id = 0;
+        await _unitOfWork.ExecuteInTransactionAsync(async _ =>
         {
-            Title = dto.Title,
-            Slug = dto.Slug,
-            Description = dto.Description,
-            ParentId = dto.ParentId,
-            SortOrder = dto.SortOrder,
-            MetaTitle = dto.MetaTitle,
-            MetaDescription = dto.MetaDescription,
-            IsActive = true
-        };
-
-        await _unitOfWork.Repository<Category>().AddAsync(category);
-        await _unitOfWork.CompleteAsync();
-
-        return category.Id;
+            await ValidateParentAsync(null, dto.ParentId);
+            var category = new Category
+            {
+                Title = dto.Title, Slug = dto.Slug, Description = dto.Description,
+                ParentId = dto.ParentId, SortOrder = dto.SortOrder, MetaTitle = dto.MetaTitle,
+                MetaDescription = dto.MetaDescription, IsActive = true
+            };
+            await _unitOfWork.Repository<Category>().AddAsync(category);
+            await _unitOfWork.CompleteAsync();
+            id = category.Id;
+        });
+        return id;
     }
 
     public async Task<bool> UpdateAsync(UpdateCategoryDto dto)
     {
-        var category = await _unitOfWork.Repository<Category>().GetByIdAsync(dto.Id);
-        if (category == null) return false;
-
-        category.Title = dto.Title;
-        category.Slug = dto.Slug;
-        category.Description = dto.Description;
-        category.ParentId = dto.ParentId;
-        category.SortOrder = dto.SortOrder;
-        category.MetaTitle = dto.MetaTitle;
-        category.MetaDescription = dto.MetaDescription;
-        category.IsActive = dto.IsActive;
-        category.EditDateUtc = DateTime.UtcNow;
-
-        _unitOfWork.Repository<Category>().Update(category);
-        return await _unitOfWork.CompleteAsync() > 0;
+        var found = false;
+        await _unitOfWork.ExecuteInTransactionAsync(async _ =>
+        {
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(dto.Id);
+            if (category is null) return;
+            await ValidateParentAsync(dto.Id, dto.ParentId);
+            if (!dto.IsActive) await EnsureUnusedAsync(dto.Id);
+            category.Title = dto.Title;
+            category.Slug = dto.Slug;
+            category.Description = dto.Description;
+            category.ParentId = dto.ParentId;
+            category.SortOrder = dto.SortOrder;
+            category.MetaTitle = dto.MetaTitle;
+            category.MetaDescription = dto.MetaDescription;
+            category.IsActive = dto.IsActive;
+            category.EditDateUtc = DateTime.UtcNow;
+            await _unitOfWork.CompleteAsync();
+            found = true;
+        });
+        return found;
     }
 
     public async Task<bool> DeleteAsync(int id)
     {
-        var category = await _unitOfWork.Repository<Category>().GetByIdAsync(id);
-        if (category == null) return false;
+        var found = false;
+        await _unitOfWork.ExecuteInTransactionAsync(async _ =>
+        {
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(id);
+            if (category is null || !category.IsActive) return;
+            await EnsureUnusedAsync(id);
+            _unitOfWork.Repository<Category>().Delete(category);
+            await _unitOfWork.CompleteAsync();
+            found = true;
+        });
+        return found;
+    }
 
-        _unitOfWork.Repository<Category>().Delete(category);
-        return await _unitOfWork.CompleteAsync() > 0;
+    private async Task ValidateParentAsync(int? id, int? parentId)
+    {
+        var seen = new HashSet<int>();
+        if (id is { } current) seen.Add(current);
+        while (parentId is { } parent)
+        {
+            if (!seen.Add(parent)) throw new CategoryRuleException("والد نمی‌تواند خود دسته یا یکی از زیرشاخه‌های آن باشد.");
+            var row = await _unitOfWork.Repository<Category>().GetByIdAsync(parent);
+            if (row is null || !row.IsActive) throw new CategoryRuleException("دستهٔ والد فعال پیدا نشد.");
+            parentId = row.ParentId;
+        }
+    }
+
+    private async Task EnsureUnusedAsync(int id)
+    {
+        if (await _unitOfWork.Repository<Category>().GetFirstOrDefaultAsync(x => x.ParentId == id && x.IsActive) is not null)
+            throw new CategoryRuleException("ابتدا زیرشاخه‌های فعال را منتقل یا حذف کنید.");
+        if (await _unitOfWork.Repository<Product>().GetFirstOrDefaultAsync(x => x.CategoryId == id && x.IsActive) is not null)
+            throw new CategoryRuleException("ابتدا کالاهای فعال را به دستهٔ دیگری منتقل کنید.");
     }
 }
+
+public sealed class CategoryRuleException(string message) : Exception(message) { }

@@ -1,0 +1,56 @@
+@page
+@model Shop.Admin.Pages.Categories.IndexModel
+@{
+    ViewData["Title"] = "دسته‌بندی محصولات";
+}
+<header class="admin-hero mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div><small>مدیریت کاتالوگ</small><h1 class="h3 mt-2 mb-1">دسته‌بندی محصولات</h1><p class="mb-0">مدیریت دسته‌های اصلی و زیرشاخه‌های فروشگاه</p></div>
+    @if (Model.Loaded) { <a class="btn btn-light" asp-page="./Index" asp-route-add="true">افزودن دسته</a> }
+</header>
+@if (Model.Success is { } success) { <div class="alert alert-success" role="status">@success</div> }
+@if (Model.Error is { } error) { <div class="alert alert-danger" role="alert">@error</div> }
+@if (Model.Loaded && Model.EditingForm)
+{
+    <section class="admin-panel mb-4">
+        <h2 class="h5 mb-3">@(Model.EditingId.HasValue ? "ویرایش دسته‌بندی" : "افزودن دسته‌بندی")</h2>
+        <form method="post" asp-page-handler="Save" asp-route-edit="@Model.EditingId">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="Input.Title" class="form-label">عنوان</label><input asp-for="Input.Title" class="form-control" required /></div>
+                <div class="col-md-6"><label asp-for="Input.Slug" class="form-label">نامک (Slug)</label><input asp-for="Input.Slug" class="form-control" dir="ltr" required /></div>
+                <div class="col-md-6"><label asp-for="Input.ParentId" class="form-label">دستهٔ والد</label>
+                    <select asp-for="Input.ParentId" class="form-select">
+                        <option value="">بدون والد (دستهٔ اصلی)</option>
+                        @foreach (var (row, depth) in Model.Tree.Where(x => !Model.ExcludedParents.Contains(x.Row.Id)))
+                        { <option value="@row.Id">@(new string('·', Math.Min(depth, 12))) @row.Title</option> }
+                    </select>
+                </div>
+                <div class="col-md-6"><label asp-for="Input.SortOrder" class="form-label">ترتیب نمایش</label><input asp-for="Input.SortOrder" class="form-control" /></div>
+                <div class="col-12"><label asp-for="Input.Description" class="form-label">توضیحات</label><textarea asp-for="Input.Description" class="form-control" rows="3"></textarea></div>
+                <div class="col-md-6"><label asp-for="Input.MetaTitle" class="form-label">عنوان سئو</label><input asp-for="Input.MetaTitle" class="form-control" /></div>
+                <div class="col-md-6"><label asp-for="Input.MetaDescription" class="form-label">توضیحات سئو</label><textarea asp-for="Input.MetaDescription" class="form-control" rows="2"></textarea></div>
+            </div>
+            <div class="d-flex gap-2 mt-3"><button type="submit" class="btn btn-primary">ذخیره</button><a asp-page="./Index" class="btn btn-outline-secondary">انصراف</a></div>
+        </form>
+    </section>
+}
+@if (Model.Loaded)
+{
+    <section class="admin-panel">
+        <h2 class="h5 mb-3">درخت دسته‌بندی‌ها</h2>
+        @if (Model.Tree.Count == 0) { <p class="text-muted mb-0">هنوز دسته‌بندی فعالی ثبت نشده است.</p> }
+        @foreach (var (row, depth) in Model.Tree)
+        {
+            <article class="order-line mb-2 d-flex flex-wrap align-items-center justify-content-between gap-2" style="margin-inline-start:@(Math.Min(depth, 6) * 10)px">
+                <div><h3 class="h6 mb-1">@row.Title</h3><small class="text-muted"><bdi>@row.Slug</bdi> · ترتیب @row.SortOrder</small></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-page="./Index" asp-route-add="true" asp-route-parent="@row.Id" class="btn btn-sm btn-outline-secondary">افزودن زیرشاخه</a>
+                    <a asp-page="./Index" asp-route-edit="@row.Id" class="btn btn-sm btn-outline-primary">ویرایش</a>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@row.Id" data-confirm="آیا از غیرفعال کردن دستهٔ «@row.Title» مطمئنید؟" data-confirm-action="بله، حذف شود" data-confirm-danger="true">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
+                    </form>
+                </div>
+            </article>
+        }
+    </section>
+}

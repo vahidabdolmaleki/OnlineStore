@@ -316,6 +316,11 @@ public class DetailsModel(IHttpClientFactory httpClientFactory) : PageModel
         string? TrackingCode,
         string? CourierName,
         DateTime OrderDateUtc,
-        decimal FinalAmount
+        decimal FinalAmount,
+        string? OrderNumber = null,
+        IReadOnlyList<OrderLine>? Items = null
         );
+
+    public sealed record OrderLine(string ProductName, string ProductCode, string? VariantName,
+        int Quantity, decimal UnitPrice, decimal TotalPrice);
 }

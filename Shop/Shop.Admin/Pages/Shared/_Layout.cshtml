@@ -6,11 +6,11 @@
     <title>@ViewData["Title"] - Shop.Admin</title>
 
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
     
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Shop.Admin.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-surface.css" asp-append-version="true" />
 </head>
 <body>
     <header>
@@ -34,6 +34,19 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-page="/Products/Index">محصولات</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-page="/Products/BulkPrices">تغییر گروهی قیمت‌ها</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-page="/Categories/Index">دسته‌بندی‌ها</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <button class="nav-link text-dark dropdown-toggle" type="button" id="income-menu" data-bs-toggle="dropdown" aria-expanded="false">درآمد</button>
+                            <ul class="dropdown-menu income-dropdown" aria-labelledby="income-menu" dir="rtl">
+                                <li><a class="dropdown-item" asp-page="/Reports/DailyRevenue">درآمد روزانه کلی</a></li>
+                                <li><a class="dropdown-item" asp-page="/Reports/DailyRevenueDetails">درآمد روزانه با جزئیات</a></li>
+                            </ul>
                         </li>
 
                     </ul>

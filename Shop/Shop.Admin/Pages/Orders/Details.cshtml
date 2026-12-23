@@ -12,8 +12,8 @@
         entry.Value.Errors.Count > 0);
 
     var isShippingFormPost =
-        string.Equals(Request.Method, "POST", System.StringComparison.OrdinalIgnoreCase) &&
-        (Request.Query["handler"].ToString() is "Ship" or "UpdateShipping");
+        string.Equals(Request?.Method, "POST", System.StringComparison.OrdinalIgnoreCase) &&
+        (Request?.Query["handler"].ToString() is "Ship" or "UpdateShipping");
 }
 
 <div dir="rtl">
@@ -22,7 +22,7 @@
             جزئیات سفارش
             @if (Model.Order is { } headerOrder)
             {
-                <bdi dir="ltr">#@headerOrder.Id</bdi>
+                <bdi dir="ltr">@(string.IsNullOrWhiteSpace(headerOrder.OrderNumber) ? $"#{headerOrder.Id}" : headerOrder.OrderNumber)</bdi>
             }
         </h1>
 
@@ -100,13 +100,42 @@
                         <dd class="mb-0">@order.PersonId</dd>
                     </div>
                     <div class="col-12 col-lg">
-                        <dt class="small text-muted fw-normal">تاریخ ثبت (UTC)</dt>
+                        <dt class="small text-muted fw-normal">تاریخ ثبت (به وقت تهران)</dt>
                         <dd class="mb-0">
-                            <bdi dir="ltr">@order.OrderDateUtc.ToString("yyyy-MM-dd HH:mm")</bdi>
+                            <bdi dir="ltr">@Shop.Admin.TehranDate.Stamp(order.OrderDateUtc)</bdi>
                         </dd>
                     </div>
                 </dl>
             </div>
+        </section>
+
+        <section class="admin-panel mb-4" aria-labelledby="order-items-heading">
+            <h2 id="order-items-heading" class="h5 mb-3">اقلام خریداری‌شده</h2>
+            @if (order.Items is null)
+            {
+                <p class="text-muted mb-0">برای نمایش اقلام، API سفارش را به‌روزرسانی کنید.</p>
+            }
+            else if (order.Items.Count == 0)
+            {
+                <p class="text-muted mb-0">برای این سفارش قلمی ثبت نشده است.</p>
+            }
+            else
+            {
+                <p class="text-muted small">مبالغ به ریال و بر اساس اطلاعات زمان ثبت سفارش هستند.</p>
+                <div class="order-line-grid">
+                    @foreach (var item in order.Items)
+                    {
+                        <article class="order-line">
+                            <div><h3 class="h6 mb-1">@item.ProductName</h3><small class="text-muted">@item.VariantName <bdi>@item.ProductCode</bdi></small></div>
+                            <dl class="order-line-metrics mb-0">
+                                <div><dt>تعداد</dt><dd>@item.Quantity</dd></div>
+                                <div><dt>قیمت واحد</dt><dd>@item.UnitPrice.ToString("#,0.##")</dd></div>
+                                <div><dt>جمع ردیف</dt><dd>@item.TotalPrice.ToString("#,0.##")</dd></div>
+                            </dl>
+                        </article>
+                    }
+                </div>
+            }
         </section>
 
         <section class="card" aria-labelledby="order-shipping-heading">

@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Shop.Application.Services;
 
-public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : IOrderService
+public class OrderService(IUnitOfWork uow, IPaymentFinalizer paymentFinalizer) : IOrderService
 {
 
     public async Task<PagedOrderResultDto> GetOrdersAsync(OrderFilterDto filter)
@@ -337,7 +337,7 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
         return order.Id;
     }
 
-    public async Task MarkPaidAsync(int orderId,PaymentMethod method,string? referenceId = null)
+    public async Task MarkPaidAsync(int orderId, PaymentMethod method, string? referenceId = null)
     {
         if (string.IsNullOrWhiteSpace(referenceId))
         {
@@ -588,7 +588,7 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
             },
             isolationLevel: IsolationLevel.Serializable);
     }
-    public async Task UndoDeliveryAsync(int orderId,string? reason,int changedByPersonId)
+    public async Task UndoDeliveryAsync(int orderId, string? reason, int changedByPersonId)
     {
         if (orderId <= 0)
             throw new InvalidOperationException("شناسه سفارش نامعتبر است.");
@@ -729,8 +729,12 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
         var order = await uow.Repository<Order>().GetByIdAsync(orderId)
             ?? throw new InvalidOperationException("سفارش یافت نشد.");
 
+        var items = await uow.Repository<OrderItem>().GetAsync(x => x.OrderId == orderId && x.IsActive);
         return new OrderDetailsDto
         {
+            OrderNumber = order.OrderNumber,
+            Items = items.OrderBy(x => x.Id).Select(x => new OrderLineDto(x.ProductName, x.ProductCode,
+                x.VariantName, x.Quantity, x.UnitPrice, x.TotalPrice)).ToArray(),
             Id = order.Id,
             PersonId = order.PersonId,
             Status = order.Status.ToString(),
@@ -741,7 +745,7 @@ public class OrderService(IUnitOfWork uow,IPaymentFinalizer paymentFinalizer) : 
             FinalAmount = order.FinalAmount
         };
     }
-    
+
     public async Task UpdateShippingInfoAsync(int orderId, UpdateShippingDto updateDto)
     {
         if (orderId <= 0)

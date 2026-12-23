@@ -1,0 +1,38 @@
+@page
+@model Shop.Admin.Pages.Reports.DailyRevenueModel
+@{
+    ViewData["Title"] = "درآمد روزانه کلی";
+}
+<section dir="rtl" class="py-3">
+    <header class="admin-hero mb-4">
+        <small>گزارش مالی</small>
+        <h1 class="h3 mt-2">درآمد روزانه کلی</h1>
+        <p class="mb-0">فقط پرداخت‌های اینترنتی موفق، بر اساس زمان پرداخت به وقت تهران.</p>
+    </header>
+    <form method="get" class="admin-panel mb-4" asp-page="/Reports/DailyRevenue">
+        <label asp-for="ReportDate" class="form-label">تاریخ گزارش (شمسی)</label>
+        <div class="d-flex flex-wrap gap-2">
+            <input asp-for="ReportDate" class="form-control w-auto" dir="ltr" placeholder="۱۴۰۵/۱۰/۰۲" aria-describedby="report-date-help" />
+            <button type="submit" class="btn btn-primary">نمایش گزارش</button>
+            <a asp-page="/Reports/DailyRevenue" class="btn btn-outline-secondary">امروز</a>
+        </div>
+        <small id="report-date-help" class="text-muted">قالب: سال/ماه/روز. اگر خالی باشد، گزارش امروز نمایش داده می‌شود.</small>
+        <span asp-validation-for="ReportDate" class="text-danger d-block"></span>
+    </form>
+    @if (Model.ErrorMessage is { } message)
+    {
+        <div class="alert alert-danger" role="alert">@message</div>
+    }
+    @if (Model.Result is { } report)
+    {
+        <dl class="admin-panel">
+            <dt>تاریخ گزارش</dt>
+            <dd><bdi>@Model.ReportDate</bdi></dd>
+            <dt>جمع پرداخت‌های موفق</dt>
+            <dd><bdi>@report.TotalAmountRials.ToString("#,0.##", System.Globalization.CultureInfo.InvariantCulture)</bdi> ریال</dd>
+            <dt>تعداد پرداخت‌های موفق</dt>
+            <dd><bdi>@report.SuccessfulPaymentCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</bdi></dd>
+        </dl>
+        <a class="btn btn-outline-primary" asp-page="/Reports/DailyRevenueDetails" asp-route-ReportDate="@Model.ReportDate">جزئیات</a>
+    }
+</section>

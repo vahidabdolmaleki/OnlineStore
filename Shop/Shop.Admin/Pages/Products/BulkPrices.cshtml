@@ -1,0 +1,78 @@
+@page
+@model Shop.Admin.Pages.Products.BulkPricesModel
+@{
+    ViewData["Title"] = "تغییر گروهی قیمت‌ها";
+}
+<header class="admin-hero mb-4">
+    <small>مدیریت کاتالوگ</small>
+    <h1 class="h3 mt-2 mb-1">تغییر گروهی قیمت‌ها</h1>
+    <p class="mb-0">افزایش یا کاهش درصدی قیمت کل کاتالوگ، با پیش‌نمایش قبل از ثبت.</p>
+</header>
+@if (Model.SavedMessage is { } saved)
+{
+    <div class="alert alert-success" role="status">@saved</div>
+}
+@if (!Model.Enabled)
+{
+    <div class="admin-panel">پنل را روی <bdi>localhost</bdi> در محیط <bdi>Development</bdi> باز کنید و تنظیم <code dir="ltr">BulkPricing:Enabled</code> را در پنل و API فعال کنید.</div>
+}
+else
+{
+    <section class="admin-panel mb-4">
+        <p>قیمت پایه، قیمت تخفیفی و قیمت اختصاصی تنوع‌ها برای همهٔ کالاها، از جمله کالاهای غیرفعال، تغییر می‌کند. سفارش‌های قبلی تغییر نمی‌کنند.</p>
+        @if (Model.Error is { } error)
+        {
+            <div class="alert alert-danger" role="alert">@error</div>
+        }
+        <form method="post" asp-page-handler="Preview">
+            <label asp-for="Percent" class="form-label">درصد تغییر</label>
+            <div class="d-flex flex-wrap gap-2">
+                <input asp-for="Percent" class="form-control w-auto" dir="ltr" inputmode="text" required maxlength="12" placeholder="+20 یا -20" />
+                <button class="btn btn-primary" type="submit">اعمال</button>
+            </div>
+        </form>
+    </section>
+    @if (Model.Preview is { } preview)
+    {
+        <section class="admin-panel">
+            <h2 class="h5">پیش‌نمایش تغییر قیمت</h2>
+            <p>@preview.ProductCount کالا · @preview.DiscountCount قیمت تخفیفی · @preview.VariantCount قیمت اختصاصی تنوع</p>
+            @if (preview.ProductCount > 0 || preview.VariantCount > 0)
+            {
+                <p class="text-muted">نمونهٔ قیمت قبل و بعد (ریال)</p>
+                <div class="order-line-grid mb-4">
+                    @foreach (var sample in preview.Samples)
+                    {
+                        <article class="order-line">
+                            <h3 class="h6">@sample.Name</h3>
+                            <div>پایه: <del>@sample.OldPrice.ToString("#,0.##")</del> ← <strong>@sample.NewPrice.ToString("#,0.##")</strong></div>
+                            @if (sample.OldDiscount is { } oldDiscount && sample.NewDiscount is { } newDiscount)
+                            {
+                                <div class="text-muted">تخفیفی: <del>@oldDiscount.ToString("#,0.##")</del> ← <strong>@newDiscount.ToString("#,0.##")</strong></div>
+                            }
+                        </article>
+                    }
+                </div>
+                <button id="bulk-confirm-open" class="btn btn-dark" type="button" hidden>باز کردن تأیید نهایی</button>
+                <noscript><p>برای باز کردن پنجرهٔ تأیید، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
+                <dialog id="bulk-confirm" class="admin-panel" aria-labelledby="bulk-confirm-title" dir="rtl">
+                    <h2 id="bulk-confirm-title" class="h5">آیا از تغییر قیمت‌ها مطمئنید؟</h2>
+                    <p>تغییر <bdi>@Model.Percent٪</bdi> روی کل کاتالوگ اعمال می‌شود. مبلغ سفارش‌های قبلی تغییر نمی‌کند.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <form method="dialog"><button class="btn btn-outline-secondary" type="submit" autofocus>انصراف</button></form>
+                        <form method="post" asp-page-handler="Apply">
+                            <input type="hidden" name="Percent" value="@Model.Percent" />
+                            <input type="hidden" name="Version" value="@preview.Version" />
+                            <input type="hidden" name="Confirmed" value="true" />
+                            <button class="btn btn-dark" type="submit">بله، اعمال کن</button>
+                        </form>
+                    </div>
+                </dialog>
+            }
+        </section>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/bulk-price-confirm.js" asp-append-version="true"></script>
+}
