@@ -4,10 +4,14 @@ using Shop.Application.Interfaces;
 
 namespace Shop.API.Controllers;
 
+// مسئولیت: مسیرهای مستقل خواندن، ایجاد، ویرایش و حذف رنگ‌های محصول؛ مسیرهای ثبت/ویرایش ترکیبی در Products قرار دارند.
+// مسیر پایه: /api/ProductColors
 [ApiController]
 [Route("api/[controller]")]
 public class ProductColorsController(IProductColorService colorService) : ControllerBase
 {
+    /// <summary>فهرست رنگ‌های محصول</summary>
+    /// <remarks>رنگ‌های یک محصول را با productId فهرست می‌کند؛ شناسهٔ نامعتبر ۴۰۰ است.</remarks>
     [HttpGet("product/{productId:int}")]
     public async Task<IActionResult> GetByProductId(int productId)
     {
@@ -18,6 +22,8 @@ public class ProductColorsController(IProductColorService colorService) : Contro
         return Ok(colors);
     }
 
+    /// <summary>جزئیات رنگ محصول</summary>
+    /// <remarks>یک رکورد رنگ را با شناسهٔ خودش می‌خواند؛ شناسهٔ نامعتبر ۴۰۰ و نبود رکورد ۴۰۴ است.</remarks>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -31,6 +37,8 @@ public class ProductColorsController(IProductColorService colorService) : Contro
         return Ok(color);
     }
 
+    /// <summary>ثبت رنگ محصول</summary>
+    /// <remarks>رنگ محصول را با DTO ثبت می‌کند؛ موفقیت ۲۰۱ با دادهٔ ایجادشده و رد سرویس ۴۰۰ است.</remarks>
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateProductColorDto dto)
     {
@@ -41,6 +49,8 @@ public class ProductColorsController(IProductColorService colorService) : Contro
         return StatusCode(StatusCodes.Status201Created, result.Data);
     }
 
+    /// <summary>ویرایش رنگ محصول</summary>
+    /// <remarks>رنگ ثبت‌شده را با شناسهٔ مسیر و بدنه ویرایش می‌کند؛ در موفقیت پیام سرویس را می‌دهد.</remarks>
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateProductColorDto dto)
     {
@@ -51,6 +61,8 @@ public class ProductColorsController(IProductColorService colorService) : Contro
         return Ok(new { message = result.Message });
     }
 
+    /// <summary>حذف رنگ محصول</summary>
+    /// <remarks>رکورد رنگ را با شناسه حذف می‌کند؛ پاسخ رد عملیات از سرویس با ۴۰۰ برگردانده می‌شود.</remarks>
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

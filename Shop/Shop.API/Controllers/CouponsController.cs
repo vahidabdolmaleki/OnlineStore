@@ -7,6 +7,8 @@ using Shop.Domain.Exceptions;
 
 namespace Shop.API.Controllers;
 
+// مسئولیت: مدیریت کوپن‌های تخفیف در Development؛ خارج از این محیط اکشن‌های این کنترلر ۴۰۴ می‌دهند.
+// مسیر پایه: /api/Coupons
 [ApiController]
 [Route("api/[controller]")]
 public sealed class CouponsController(ICouponService couponService, IWebHostEnvironment environment) : ControllerBase
@@ -25,6 +27,8 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
+    /// <summary>ثبت کوپن</summary>
+    /// <remarks>کوپن را از بدنه می‌سازد؛ موفقیت ۲۰۱، دادهٔ نامعتبر ۴۰۰ و تعارض قواعد ثبت ۴۰۹ است.</remarks>
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateCouponDto dto)
     {
@@ -64,6 +68,8 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    /// <summary>فهرست کوپن‌ها</summary>
+    /// <remarks>کوپن‌ها را با pageNumber و pageSize صفحه‌بندی و در صورت ارسال isActive بر اساس وضعیت فیلتر می‌کند.</remarks>
     [HttpGet]
     public async Task<IActionResult> GetList(CancellationToken cancellationToken, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20, [FromQuery] bool? isActive = null)
     {
@@ -119,6 +125,8 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    /// <summary>جزئیات کوپن</summary>
+    /// <remarks>جزئیات قابل ویرایش کوپن را از روی شناسه می‌خواند؛ شناسهٔ نامعتبر ۴۰۰ و کوپن ناموجود ۴۰۴ است.</remarks>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -163,6 +171,8 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    /// <summary>غیرفعال‌سازی کوپن</summary>
+    /// <remarks>کوپن را بدون حذف رکورد غیرفعال می‌کند؛ پاسخ موفق ۲۰۴ است.</remarks>
     [HttpPatch("{id:int}/deactivate")]
     public async Task<IActionResult> Deactivate(int id)
     {
@@ -191,6 +201,8 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    /// <summary>فعال‌سازی کوپن</summary>
+    /// <remarks>کوپن را فعال می‌کند؛ این کار به‌تنهایی تاریخ اعتبارش را تغییر نمی‌دهد. پاسخ موفق ۲۰۴ است.</remarks>
     [HttpPatch("{id:int}/activate")]
     public async Task<IActionResult> Activate(int id)
     {
@@ -221,6 +233,8 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
+    /// <summary>ویرایش کوپن</summary>
+    /// <remarks>مشخصات کوپن را از بدنه به‌روز می‌کند؛ نبودن کوپن ۴۰۴ و تعارض قواعد ویرایش ۴۰۹ است.</remarks>
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateCouponDto dto, CancellationToken cancellationToken)
     {

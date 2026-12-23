@@ -5,12 +5,16 @@ using Shop.Application.Services;
 
 namespace Shop.API.Controllers;
 
+// مسئولیت: خواندن و مدیریت دسته‌بندی‌های سلسله‌مراتبی؛ قواعد والد و وابستگی‌ها در سرویس کنترل می‌شوند.
+// مسیر پایه: /api/Categories
 [ApiController]
 [Route("api/[controller]")]
 public class CategoriesController(ICategoryService categoryService) : ControllerBase
 {
     private readonly ICategoryService _categoryService = categoryService;
 
+    /// <summary>فهرست دسته‌بندی‌ها</summary>
+    /// <remarks>فهرست دسته‌بندی‌ها را از سرویس می‌گیرد و برمی‌گرداند.</remarks>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -18,6 +22,8 @@ public class CategoriesController(ICategoryService categoryService) : Controller
         return Ok(categories);
     }
 
+    /// <summary>جزئیات دسته‌بندی</summary>
+    /// <remarks>دسته‌بندی را با شناسهٔ مسیر می‌خواند؛ اگر یافت نشود، پاسخ ۴۰۴ است.</remarks>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -28,6 +34,8 @@ public class CategoriesController(ICategoryService categoryService) : Controller
         return Ok(category);
     }
 
+    /// <summary>ایجاد دسته‌بندی</summary>
+    /// <remarks>دسته‌بندی را از بدنه می‌سازد؛ موفقیت ۲۰۱ همراه با شناسه و نقض قواعد دسته‌بندی ۴۰۹ است.</remarks>
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateCategoryDto dto)
     {
@@ -40,6 +48,8 @@ public class CategoriesController(ICategoryService categoryService) : Controller
         return CreatedAtAction(nameof(GetById), new { id }, new { id, message = "دسته‌بندی با موفقیت ایجاد شد." });
     }
 
+    /// <summary>ویرایش دسته‌بندی</summary>
+    /// <remarks>دسته‌بندی را ویرایش می‌کند؛ شناسهٔ مسیر باید با بدنه یکی باشد و قواعد سلسله‌مراتب رعایت شوند.</remarks>
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateCategoryDto dto)
     {
@@ -58,6 +68,8 @@ public class CategoriesController(ICategoryService categoryService) : Controller
         return Ok(new { message = "دسته‌بندی با موفقیت ویرایش شد." });
     }
 
+    /// <summary>حذف منطقی دسته‌بندی</summary>
+    /// <remarks>دسته‌بندی را منطقی غیرفعال می‌کند؛ وابستگی‌های مانع حذف با پاسخ ۴۰۹ گزارش می‌شوند.</remarks>
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

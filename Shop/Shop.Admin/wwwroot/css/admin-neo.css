@@ -1,0 +1,20 @@
+.neo-page{--neo-bg:#e8edf3;--neo-ink:#202d41;--neo-muted:#435570;--neo-accent:#244c65;--neo-raised:7px 7px 15px #cbd3df,-7px -7px 15px #fff;--neo-inset:inset 4px 4px 10px #cbd3df,inset -4px -4px 10px #fff;background:var(--neo-bg);color:var(--neo-ink);padding:clamp(1.25rem,4vw,3rem);border-radius:1.75rem;margin-block:1rem 2rem}
+.neo-hero{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;box-shadow:var(--neo-raised);border:1px solid #f4f7fb;border-radius:1.5rem;padding:clamp(1.25rem,4vw,2.75rem)}
+.neo-label,.neo-icon{display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--neo-inset);border-radius:999px;color:var(--neo-accent);font-weight:700;padding:.35rem .85rem}
+.neo-hero h1{font-size:clamp(1.65rem,4vw,3rem);font-weight:850;margin:.75rem 0}
+.neo-page p{color:var(--neo-muted);line-height:1.9;margin:0;max-inline-size:65ch}
+.neo-mark{display:grid;place-items:center;flex:none;inline-size:clamp(4rem,12vw,8rem);aspect-ratio:1;border-radius:28%;box-shadow:var(--neo-inset);color:var(--neo-accent)}
+.neo-mark svg{width:54%}
+.neo-heading{font-size:1.25rem;font-weight:800;margin:2rem 0 1.2rem}
+.neo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+.neo-grid--privacy{grid-template-columns:repeat(3,minmax(0,1fr))}
+.neo-tile,.neo-note{display:flex;flex-direction:column;gap:.6rem;align-items:flex-start;border:1px solid #f4f7fb;box-shadow:var(--neo-raised);border-radius:1.2rem;padding:1.2rem;color:inherit;text-decoration:none}
+.neo-tile h3,.neo-note h2{font-size:1.05rem;font-weight:800;margin:0;line-height:1.65}
+.neo-note{margin-block-start:1.8rem;box-shadow:var(--neo-inset)}
+.neo-link{font-weight:750;color:var(--neo-accent);margin-top:auto}
+.neo-action{display:inline-flex;gap:.7rem;color:#fff;background:#244c65;text-decoration:none;border-radius:.85rem;padding:.65rem 1rem;margin-top:1.1rem;font-weight:700;box-shadow:var(--neo-raised)}
+.neo-action:hover{background:#19394e;color:#fff}
+a.neo-tile:hover{box-shadow:var(--neo-inset);color:inherit}
+.neo-page a:focus-visible{outline:3px solid var(--neo-accent);outline-offset:4px}
+@media(max-width:767px){.neo-grid--privacy{grid-template-columns:1fr}}
+@media(max-width:575px){.neo-grid{grid-template-columns:1fr}.neo-hero{align-items:flex-start}.neo-mark{inline-size:3rem}}

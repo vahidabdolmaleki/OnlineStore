@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Shop.Admin.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-surface.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header>
@@ -25,10 +26,10 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
+                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">خانه</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
+                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">حریم خصوصی</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-page="/Orders/Index">سفارش‌ها</a>
@@ -77,7 +78,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - Shop.Admin - <a asp-area="" asp-page="/Privacy">Privacy</a>
+            &copy; 2026 - Shop.Admin - <a asp-area="" asp-page="/Privacy">حریم خصوصی</a>
         </div>
     </footer>
 
@@ -90,6 +91,7 @@
     <script src="~/js/admin-feedback.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/admin-persian-digits.js" asp-append-version="true"></script>
     
 </body>
 </html>

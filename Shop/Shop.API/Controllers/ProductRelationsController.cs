@@ -5,6 +5,8 @@ using Shop.Domain.Enums;
 
 namespace Shop.API.Controllers;
 
+// مسئولیت: مدیریت پیوندهای بین محصولات؛ حذف پیوند به معنی حذف محصول مقصد نیست.
+// مسیر پایه: /api/ProductRelations
 [ApiController]
 [Route("api/[controller]")]
 public class ProductRelationsController(IProductRelationService relationService) : ControllerBase

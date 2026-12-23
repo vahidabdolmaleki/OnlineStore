@@ -4,6 +4,8 @@ using Shop.Application.Interfaces;
 
 namespace Shop.API.Controllers;
 
+// مسئولیت: مدیریت تصاویر محصول یا واریانت؛ دریافت فهرست، بارگذاری، تعیین تصویر اصلی و حذف.
+// مسیر پایه: /api/ProductImages
 [ApiController]
 [Route("api/[controller]")]
 public class ProductImagesController(
@@ -13,6 +15,8 @@ public class ProductImagesController(
     private readonly IProductImageService _imageService = imageService;
     private readonly IWebHostEnvironment _env = env;
 
+    /// <summary>فهرست تصاویر محصول</summary>
+    /// <remarks>فهرست تصاویر مرتبط با شناسهٔ محصول را می‌خواند.</remarks>
     [HttpGet("product/{productId:int}")]
     public async Task<IActionResult> GetByProductId(int productId)
     {
@@ -20,6 +24,8 @@ public class ProductImagesController(
         return Ok(images);
     }
 
+    /// <summary>فهرست تصاویر واریانت</summary>
+    /// <remarks>فهرست تصاویر مرتبط با شناسهٔ واریانت را می‌خواند.</remarks>
     [HttpGet("variant/{variantId:int}")]
     public async Task<IActionResult> GetByVariantId(int variantId)
     {
@@ -27,6 +33,8 @@ public class ProductImagesController(
         return Ok(images);
     }
 
+    /// <summary>بارگذاری تصویر محصول یا واریانت</summary>
+    /// <remarks>فایل و داده‌های تصویر را از فرم می‌گیرد و بارگذاری را به سرویس می‌سپارد؛ اعتبارسنجی ناموفق ۴۰۰ است.</remarks>
     [HttpPost("upload")]
     [Consumes("multipart/form-data")]
     public async Task<IActionResult> Upload([FromForm] UploadProductImageDto dto)
@@ -47,6 +55,8 @@ public class ProductImagesController(
         }
     }
 
+    /// <summary>انتخاب تصویر اصلی</summary>
+    /// <remarks>تصویر مشخص‌شده را اصلی می‌کند؛ اگر تصویر یافت نشود یا عملیات انجام نشود، ۴۰۴ می‌دهد.</remarks>
     [HttpPatch("{id:int}/set-main")]
     public async Task<IActionResult> SetMain(int id)
     {
@@ -57,6 +67,8 @@ public class ProductImagesController(
         return Ok(new { message = "تصویر به عنوان تصویر اصلی تنظیم شد." });
     }
 
+    /// <summary>حذف تصویر</summary>
+    /// <remarks>حذف تصویر با شناسه را به سرویس واگذار می‌کند؛ تصویر ناموجود با ۴۰۴ گزارش می‌شود.</remarks>
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

@@ -8,9 +8,13 @@ using System.Security.Claims;
 namespace Shop.API.Controllers;
 
 [Route("api/[controller]")]
+// مسئولیت: چرخهٔ سفارش از ثبت و پرداخت تا ارسال، تحویل و اصلاح وضعیت. منطق تجاری در سرویس سفارش است.
+// مسیر پایه: /api/Orders
 [ApiController]
 public class OrdersController(IOrderService orderService) : ControllerBase
 {
+    /// <summary>فهرست سفارش‌ها با امکان فیلتر</summary>
+    /// <remarks>فهرست سفارش‌ها را با فیلترهای OrderFilterDto از Query می‌خواند؛ خطای شناخته‌شدهٔ سرویس ۴۰۰ است.</remarks>
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] OrderFilterDto filter)
     {
@@ -27,6 +31,8 @@ public class OrdersController(IOrderService orderService) : ControllerBase
 
 
 
+    /// <summary>ثبت سفارش از سبد خرید</summary>
+    /// <remarks>با دادهٔ CheckoutDto سفارش ثبت می‌کند و شناسهٔ آن را برمی‌گرداند. در نسخهٔ فعلی شناسهٔ شخص موقتاً ۱ است.</remarks>
     [HttpPost("checkout")]
     public async Task<IActionResult> Checkout([FromBody] CheckoutDto checkoutDto)
     {
@@ -51,6 +57,8 @@ public class OrdersController(IOrderService orderService) : ControllerBase
             return StatusCode(500, new { Message = "خطایی در ثبت سفارش رخ داد.", Details = ex.Message });
         }
     }
+    /// <summary>ثبت پرداخت سفارش</summary>
+    /// <remarks>پرداخت را برای شناسهٔ سفارش و با اطلاعات PayOrderDto به سرویس واگذار می‌کند؛ رد درخواست ۴۰۰ است.</remarks>
     [HttpPost("{orderId:int}/pay(پرداخت)")]
     public async Task<IActionResult> Pay(int orderId, [FromBody] PayOrderDto payDto)
     {
@@ -65,6 +73,8 @@ public class OrdersController(IOrderService orderService) : ControllerBase
         }
     }
 
+    /// <summary>ثبت ارسال و کد مرسوله</summary>
+    /// <remarks>اطلاعات ارسال را برای سفارش ثبت می‌کند و پیام ثبت کد مرسوله می‌دهد.</remarks>
     [HttpPost("{orderId:int}/ship")]
     public async Task<IActionResult> Ship(int orderId, [FromBody] ShipOrderDto shipDto)
     {
@@ -72,6 +82,8 @@ public class OrdersController(IOrderService orderService) : ControllerBase
         return Ok(new { message = "کد مرسوله ثبت شد." });
     }
 
+    /// <summary>ثبت تحویل سفارش</summary>
+    /// <remarks>تحویل سفارش را ثبت می‌کند؛ اگر سرویس عملیات را نپذیرد، پاسخ ۴۰۰ است.</remarks>
     [HttpPost("{orderId:int}/deliver")]
     public async Task<IActionResult> Deliver(int orderId)
     {
@@ -87,6 +99,8 @@ public class OrdersController(IOrderService orderService) : ControllerBase
     }
 
 
+    /// <summary>جزئیات سفارش</summary>
+    /// <remarks>جزئیات یک سفارش را با شناسهٔ آن از سرویس می‌گیرد و در بدنهٔ پاسخ برمی‌گرداند.</remarks>
     [HttpGet("{orderId:int}/details")]
     public async Task<IActionResult> Details(int orderId)
     {
@@ -112,6 +126,8 @@ public class OrdersController(IOrderService orderService) : ControllerBase
     public sealed record UndoDeliveryRequest(string? Reason);
 
     //[Authorize(Policy = "ManageOrders")]
+    /// <summary>واگرد تحویل سفارش</summary>
+    /// <remarks>ثبت تحویل را با دلیل ارسالی واگرد می‌کند؛ موفقیت ۲۰۴ است و شناسهٔ عامل فعلاً مقدار موقت ۱ دارد.</remarks>
     [HttpPost("{id:int}/undo-delivery")]
     public async Task<IActionResult> UndoDelivery(int id,[FromBody] UndoDeliveryRequest request)
     {
@@ -131,6 +147,8 @@ public class OrdersController(IOrderService orderService) : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+    /// <summary>واگرد ارسال سفارش (محیط توسعه)</summary>
+    /// <remarks>ثبت ارسال را با دلیل ارسالی واگرد می‌کند؛ فقط در Development فعال است و در موفقیت ۲۰۴ می‌دهد.</remarks>
     [HttpPost("{id:int}/undo-shipment")]
     public async Task<IActionResult> UndoShipment(
     int id,

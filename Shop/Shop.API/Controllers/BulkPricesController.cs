@@ -8,13 +8,19 @@ using Shop.Persistence.Context;
 
 namespace Shop.API.Controllers;
 
+// مسئولیت: پیش‌نمایش و اعمال گروهی درصد تغییر قیمت؛ فقط در Development و با پیکربندی مجاز فعال است.
+// مسیر پایه: /api/admin/bulk-prices
 [ApiController]
 [Route("api/admin/bulk-prices")]
 public sealed class BulkPricesController(ShopDbContext db, IWebHostEnvironment environment, IConfiguration config) : ControllerBase
 {
+    /// <summary>پیش‌نمایش تغییر گروهی قیمت بدون ذخیره</summary>
+    /// <remarks>درصد تغییر را می‌گیرد و نتیجهٔ محاسبه و نسخهٔ پیش‌نمایش را بدون ذخیره در پایگاه داده برمی‌گرداند.</remarks>
     [HttpPost("preview")]
     public Task<ActionResult<PricePreview>> Preview(PriceChange input, CancellationToken ct) => Change(input, false, ct);
 
+    /// <summary>اعمال تغییر گروهی قیمت با نسخهٔ پیش‌نمایش</summary>
+    /// <remarks>تغییر را با نسخهٔ پیش‌نمایش اعمال می‌کند؛ اگر داده‌های مبنا تغییر کرده باشند، پاسخ ۴۰۹ می‌دهد.</remarks>
     [HttpPost("apply")]
     public Task<ActionResult<PricePreview>> Apply(PriceChange input, CancellationToken ct) => Change(input, true, ct);
 

@@ -1,8 +1,20 @@
-﻿@page
-@model PrivacyModel
-@{
-    ViewData["Title"] = "Privacy Policy";
-}
-<h1>@ViewData["Title"]</h1>
-
-<p>Use this page to detail your site's privacy policy.</p>
+@page
+@model Shop.Admin.Pages.PrivacyModel
+@{ ViewData["Title"] = "حریم خصوصی"; }
+@section Styles { <link rel="stylesheet" href="~/css/admin-neo.css" asp-append-version="true" /> }
+<div class="neo-page">
+    <header class="neo-hero">
+        <div><span class="neo-label">راهنمای استفاده از پنل</span><h1>حریم خصوصی</h1>
+        <p>راهنمای مشاهده، استفاده و اشتراک‌گذاری اطلاعاتی که در پنل مدیریت فروشگاه می‌بینید.</p></div>
+        <div class="neo-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="22" width="26" height="18" rx="4"/><path d="M16 22v-6a8 8 0 0 1 16 0v6m-8 8v3"/></svg></div>
+    </header>
+    <section aria-labelledby="neo-privacy">
+        <h2 id="neo-privacy" class="neo-heading">کار با اطلاعات مشتریان</h2>
+        <div class="neo-grid neo-grid--privacy">
+            <article class="neo-tile"><h3>چه اطلاعاتی در پنل دیده می‌شود؟</h3><p>مشخصات افراد، نشانی‌ها، اطلاعات سفارش و ارسال، سوابق پرداخت و نظرات محصول در بخش‌های مرتبط نمایش داده می‌شوند.</p></article>
+            <article class="neo-tile"><h3>چه زمانی از این اطلاعات استفاده کنیم؟</h3><p>برای پیگیری سفارش، ارسال کالا، رسیدگی به درخواست مشتری و بررسی گزارش‌های فروش، فقط اطلاعات لازم را مشاهده کنید.</p></article>
+            <article class="neo-tile"><h3>گزارش و تصویر صفحه را چطور به اشتراک بگذاریم؟</h3><p>قبل از ارسال تصویر صفحه یا فایل گزارش، نام، شماره تماس، نشانی و سایر داده‌هایی را که گیرنده به آن‌ها نیاز ندارد حذف یا بپوشانید.</p></article>
+        </div>
+    </section>
+    <aside class="neo-note"><h2>پیش از انتشار عمومی پنل</h2><p>این صفحه یک راهنمای داخلی است، نه سیاست رسمی حریم خصوصی مشتریان. پیش از انتشار عمومی، دسترسی مدیریتی را محدود کنید و سیاست نگهداری اطلاعات و راه تماس را مشخص کنید.</p><a class="neo-link" asp-page="/Index">بازگشت به خانه ←</a></aside>
+</div>

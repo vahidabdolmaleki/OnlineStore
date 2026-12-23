@@ -5,17 +5,23 @@ using Shop.Persistence.Context;
 
 namespace Shop.API.Controllers;
 
+// مسئولیت: درآمد ریالی پرداخت‌های اینترنتی موفق و فعال، بر اساس زمان پرداخت و مرز روز تهران؛ گزارش به‌خودی‌خود بازپرداخت را محاسبه نمی‌کند.
+// مسیر پایه: /api/reports
 [ApiController]
 [Route("api/reports")]
 public sealed class ReportsController(ShopDbContext db) : ControllerBase
 {
     private static readonly TimeZoneInfo Tehran = TimeZoneInfo.FindSystemTimeZoneById("Asia/Tehran");
 
+    /// <summary>جمع درآمد و تعداد پرداخت‌های آنلاین موفق روزانه</summary>
+    /// <remarks>جمع مبلغ و تعداد پرداخت‌ها را برای date میلادی می‌دهد؛ اگر تاریخ ارسال نشود، روز جاری تهران مبناست.</remarks>
     [HttpGet("daily-revenue")]
     public async Task<ActionResult<DailyRevenueResponse>> GetDailyRevenue(
         [FromQuery] DateOnly? date, CancellationToken cancellationToken) =>
         await GetReportAsync(date, false, cancellationToken);
 
+    /// <summary>جزئیات پرداخت‌های آنلاین موفق روزانه</summary>
+    /// <remarks>همان گزارش روزانه را به همراه ردیف پرداخت‌های واجد شرایط برمی‌گرداند؛ date در Query اختیاری است.</remarks>
     [HttpGet("daily-revenue/details")]
     public async Task<ActionResult<DailyRevenueResponse>> GetDailyRevenueDetails(
         [FromQuery] DateOnly? date, CancellationToken cancellationToken) =>

@@ -4,12 +4,16 @@ using Microsoft.Extensions.Hosting;
 using Shop.Application.Interfaces;
 using Shop.Domain.Enums;
 
+// مسئولیت: مسیر آزمایشی نهایی‌سازی پرداخت؛ جایگزین تأیید پرداخت از درگاه واقعی نیست.
+// مسیر پایه: /api/dev/payments
 [ApiController]
 [Route("api/dev/payments")]
 public sealed class PaymentTestController(
     IPaymentFinalizer paymentFinalizer,
     IWebHostEnvironment environment) : ControllerBase
 {
+    /// <summary>نهایی‌سازی آزمایشی پرداخت سفارش (محیط توسعه)</summary>
+    /// <remarks>نهایی‌سازی آزمایشی پرداخت یک سفارش را به سرویس می‌سپارد؛ خارج از Development پاسخ ۴۰۴ است و تعارض ۴۰۹ می‌دهد.</remarks>
     [HttpPost("{orderId:int}/finalize")]
     public async Task<IActionResult> FinalizePayment(
         int orderId,

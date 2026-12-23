@@ -6,12 +6,16 @@ using Shop.Application.Interfaces;
 
 namespace Shop.API.Controllers;
 
+// مسئولیت: مدیریت رکورد محصول، جزئیات تکمیلی، رنگ‌ها و واریانت‌ها؛ حذف محصول در این کنترلر منطقی است.
+// مسیر پایه: /api/Products
 [ApiController]
 [Route("api/[controller]")]
 public class ProductsController(IProductService productService) : ControllerBase
 {
     private readonly IProductService _productService = productService;
 
+    /// <summary>فهرست محصولات</summary>
+    /// <remarks>فهرست محصولات را از سرویس می‌خواند و برمی‌گرداند.</remarks>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -19,6 +23,8 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(products);
     }
 
+    /// <summary>دریافت مشخصات محصول</summary>
+    /// <remarks>رکورد محصول را با شناسه می‌خواند؛ اگر یافت نشود، ۴۰۴ می‌دهد.</remarks>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -29,6 +35,8 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(product);
     }
 
+    /// <summary>ثبت محصول</summary>
+    /// <remarks>محصول را از بدنه ثبت می‌کند؛ موفقیت ۲۰۱ همراه با مسیر خواندن محصول جدید است.</remarks>
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateProductDto dto)
     {
@@ -42,6 +50,8 @@ public class ProductsController(IProductService productService) : ControllerBase
             new { id, message = "محصول با موفقیت ثبت شد." });
     }
 
+    /// <summary>ویرایش محصول</summary>
+    /// <remarks>اطلاعات پایهٔ محصول را تغییر می‌دهد؛ شناسهٔ مسیر و بدنه باید یکسان باشند.</remarks>
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateProductDto dto)
     {
@@ -58,6 +68,8 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(new { message = "محصول با موفقیت ویرایش شد." });
     }
 
+    /// <summary>حذف منطقی محصول</summary>
+    /// <remarks>محصول را منطقی غیرفعال می‌کند؛ در صورت نبودن محصول یا ناموفق بودن عملیات، ۴۰۴ می‌دهد.</remarks>
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -70,6 +82,8 @@ public class ProductsController(IProductService productService) : ControllerBase
 
     // جزئیات محصول
 
+    /// <summary>دریافت جزئیات تکمیلی محصول</summary>
+    /// <remarks>جزئیات تکمیلی محصول را با شناسهٔ محصول می‌خواند؛ اگر جزئیات ثبت نشده باشد، ۴۰۴ می‌دهد.</remarks>
     [HttpGet("{productId:int}/details")]
     public async Task<IActionResult> GetDetails(int productId)
     {
@@ -80,6 +94,8 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(details);
     }
 
+    /// <summary>ثبت یا ویرایش جزئیات تکمیلی محصول</summary>
+    /// <remarks>جزئیات تکمیلی را بر اساس DTO ثبت یا ویرایش می‌کند؛ این مسیر با POST فراخوانی می‌شود.</remarks>
     [HttpPost("details")]
     public async Task<IActionResult> SaveDetails([FromBody] UpsertProductDetailsDto dto)
     {
@@ -95,6 +111,8 @@ public class ProductsController(IProductService productService) : ControllerBase
 
     // رنگ‌های محصول
 
+    /// <summary>فهرست رنگ‌های محصول</summary>
+    /// <remarks>رنگ‌های مرتبط با شناسهٔ محصول را برمی‌گرداند.</remarks>
     [HttpGet("{productId:int}/colors")]
     public async Task<IActionResult> GetColors(int productId)
     {
@@ -102,6 +120,8 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(colors);
     }
 
+    /// <summary>ثبت یا ویرایش رنگ محصول</summary>
+    /// <remarks>رنگ را با DTO ثبت یا ویرایش می‌کند؛ دادهٔ نامعتبر یا نتیجهٔ ناموفق سرویس به ۴۰۰ تبدیل می‌شود.</remarks>
     [HttpPost("colors")]
     public async Task<IActionResult> SaveColor([FromBody] UpsertProductColorDto dto)
     {
@@ -115,6 +135,8 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(new { message = "رنگ محصول با موفقیت ثبت/ویرایش شد." });
     }
 
+    /// <summary>حذف رنگ محصول</summary>
+    /// <remarks>رنگ را با شناسهٔ خود رنگ حذف می‌کند؛ نبود رنگ یا ناموفق بودن عملیات ۴۰۴ است.</remarks>
     [HttpDelete("colors/{colorId:int}")]
     public async Task<IActionResult> DeleteColor(int colorId)
     {
@@ -127,6 +149,8 @@ public class ProductsController(IProductService productService) : ControllerBase
 
     // واریانت‌های محصول
 
+    /// <summary>فهرست واریانت‌های محصول</summary>
+    /// <remarks>واریانت‌های ثبت‌شده برای شناسهٔ محصول را برمی‌گرداند.</remarks>
     [HttpGet("{productId:int}/variants")]
     public async Task<IActionResult> GetVariantsByProductId(int productId)
     {
@@ -134,6 +158,8 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(variants);
     }
 
+    /// <summary>فهرست واریانت‌های یک رنگ</summary>
+    /// <remarks>واریانت‌های مربوط به شناسهٔ رنگ را برمی‌گرداند؛ فیلتر ورودی رنگ است، نه محصول.</remarks>
     [HttpGet("colors/{colorId:int}/variants")]
     public async Task<IActionResult> GetVariantsByColorId(int colorId)
     {
@@ -141,6 +167,8 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(variants);
     }
 
+    /// <summary>ثبت یا ویرایش واریانت</summary>
+    /// <remarks>با DTO واریانت را ثبت یا به‌روزرسانی می‌کند؛ ثبت ناموفق با ۴۰۰ گزارش می‌شود.</remarks>
     [HttpPost("variants")]
     public async Task<IActionResult> SaveVariant([FromBody] UpsertProductVariantDto dto)
     {
@@ -154,6 +182,8 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(new { message = "واریانت محصول با موفقیت ثبت/ویرایش شد." });
     }
 
+    /// <summary>حذف واریانت</summary>
+    /// <remarks>واریانت را با شناسهٔ آن حذف می‌کند؛ نبود واریانت یا ناموفق بودن حذف ۴۰۴ است.</remarks>
     [HttpDelete("variants/{variantId:int}")]
     public async Task<IActionResult> DeleteVariant(int variantId)
     {

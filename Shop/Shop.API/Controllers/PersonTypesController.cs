@@ -4,6 +4,8 @@ using Shop.Application.Interfaces;
 
 namespace Shop.API.Controllers;
 
+// مسئولیت: تعریف و نگهداری نوع افراد؛ حذف نوع فیزیکی نیست و وابستگی فعال می‌تواند مانع آن شود.
+// مسیر پایه: /api/PersonTypes
 [ApiController]
 [Route("api/[controller]")]
 public class PersonTypesController : ControllerBase
@@ -15,12 +17,16 @@ public class PersonTypesController : ControllerBase
         _service = service;
     }
 
+    /// <summary>فهرست انواع افراد</summary>
+    /// <remarks>فهرست نوع‌های افراد را از سرویس برمی‌گرداند.</remarks>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
         return Ok(await _service.GetAllAsync());
     }
 
+    /// <summary>جزئیات نوع فرد</summary>
+    /// <remarks>نوع فرد را با شناسهٔ مسیر می‌خواند؛ اگر سرویس آن را پیدا نکند، ۴۰۴ می‌دهد.</remarks>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -30,6 +36,8 @@ public class PersonTypesController : ControllerBase
             : Ok(result);
     }
 
+    /// <summary>ثبت نوع فرد</summary>
+    /// <remarks>نوع فرد را از بدنه ایجاد می‌کند؛ ۲۰۱ همراه با لینک خواندن رکورد، ۴۰۰ برای دادهٔ نامعتبر و ۴۰۹ برای تعارض.</remarks>
     [HttpPost]
     public async Task<IActionResult> Create(
         [FromBody] CreatePersonTypeDto dto)
@@ -53,6 +61,8 @@ public class PersonTypesController : ControllerBase
         }
     }
 
+    /// <summary>ویرایش نوع فرد</summary>
+    /// <remarks>نوع فرد را بر اساس شناسهٔ مسیر و دادهٔ بدنه ویرایش می‌کند؛ نبودن رکورد ۴۰۴ و تعارض ۴۰۹ است.</remarks>
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(
         int id,
@@ -76,6 +86,8 @@ public class PersonTypesController : ControllerBase
         }
     }
 
+    /// <summary>حذف منطقی نوع فرد</summary>
+    /// <remarks>نوع فرد را منطقی حذف می‌کند؛ وجود وابستگی مانع با ۴۰۹ گزارش می‌شود.</remarks>
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

@@ -1,10 +1,22 @@
-﻿@page
-@model IndexModel
-@{
-    ViewData["Title"] = "Home page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@page
+@model Shop.Admin.Pages.IndexModel
+@{ ViewData["Title"] = "خانه"; }
+@section Styles { <link rel="stylesheet" href="~/css/admin-neo.css" asp-append-version="true" /> }
+<div class="neo-page">
+    <header class="neo-hero">
+        <div><span class="neo-label">میز کار فروشگاه</span>
+        <h1>خانهٔ مدیریت فروشگاه</h1>
+        <p>سفارش‌ها، محصولات و درآمد را از یک‌جا دنبال کنید. برای شروع، بخش موردنیازتان را انتخاب کنید.</p>
+        <a class="neo-action" asp-page="/Orders/Index">مشاهدهٔ سفارش‌ها <span aria-hidden="true">←</span></a></div>
+        <div class="neo-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22 24 8l16 14M12 21v19h24V21M20 40V28h8v12"/></svg></div>
+    </header>
+    <section aria-labelledby="neo-shortcuts">
+        <h2 id="neo-shortcuts" class="neo-heading">دسترسی سریع</h2>
+        <div class="neo-grid">
+            <a class="neo-tile" asp-page="/Orders/Index"><span class="neo-icon" aria-hidden="true">↗</span><h3>سفارش‌ها</h3><p>سفارش‌ها را پیدا کنید و وضعیت ارسال و تحویل را پیگیری کنید.</p><span class="neo-link">مدیریت سفارش‌ها ←</span></a>
+            <a class="neo-tile" asp-page="/Products/Index"><span class="neo-icon" aria-hidden="true">◇</span><h3>محصولات</h3><p>مشخصات، قیمت و تصاویر کالاهای فروشگاه را مدیریت کنید.</p><span class="neo-link">فهرست محصولات ←</span></a>
+            <a class="neo-tile" asp-page="/Categories/Index"><span class="neo-icon" aria-hidden="true">▤</span><h3>دسته‌بندی‌ها</h3><p>ساختار دسته‌ها و زیردسته‌های محصولات را مرتب کنید.</p><span class="neo-link">مدیریت دسته‌بندی‌ها ←</span></a>
+            <a class="neo-tile" asp-page="/Reports/DailyRevenue"><span class="neo-icon" aria-hidden="true">↥</span><h3>درآمد روزانه</h3><p>مبلغ و تعداد پرداخت‌های اینترنتی موفق را برای روز انتخابی ببینید.</p><span class="neo-link">مشاهدهٔ گزارش ←</span></a>
+        </div>
+    </section>
 </div>
