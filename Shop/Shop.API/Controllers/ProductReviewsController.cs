@@ -53,6 +53,14 @@ public class ProductReviewsController(
         return Ok(await reviewService.GetPendingAsync());
     }
 
+    [HttpGet("moderation")]
+    public async Task<IActionResult> GetForModeration([FromQuery] Shop.Domain.Enums.ReviewStatus status, [FromQuery] int? productId)
+    {
+        if (!environment.IsDevelopment()) return NotFound();
+        if (!Enum.IsDefined(status) || productId is <= 0) return BadRequest();
+        return Ok(await reviewService.GetForModerationAsync(status, productId));
+    }
+
     [HttpPatch("{id:int}/status")]
     public async Task<IActionResult> UpdateStatus(
         int id,

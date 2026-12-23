@@ -1,0 +1,46 @@
+@page
+@model Shop.Admin.Pages.PersonTypes.IndexModel
+@{ ViewData["Title"] = "نوع افراد"; }
+<header class="admin-hero mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><h1 class="h3">نوع افراد</h1><p class="mb-0">مدیریت انواع اشخاص ثبت‌شده در فروشگاه</p></div>
+    @if (Model.ListError is null) { <a asp-page="./Index" asp-route-add="true" class="btn btn-light">ثبت نوع فرد</a> }
+</header>
+@if (Model.Success is { } success) { <div class="alert alert-success" role="status">@success</div> }
+@if (Model.Error is { } error) { <div class="alert alert-danger" role="alert">@error</div> }
+@if (Model.ShowForm)
+{
+    <section class="admin-panel mb-4">
+        <h2 class="h5 mb-3">@(Model.EditId.HasValue ? "ویرایش نوع فرد" : "ثبت نوع فرد")</h2>
+        <form method="post" asp-page-handler="Save" asp-route-edit="@Model.EditId">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="Input.Title" class="form-label">عنوان</label><input asp-for="Input.Title" class="form-control" required /></div>
+                <div class="col-md-6"><label asp-for="Input.Code" class="form-label">کد</label><input asp-for="Input.Code" class="form-control" dir="ltr" required /></div>
+                <div class="col-12"><label asp-for="Input.Description" class="form-label">توضیحات (اختیاری)</label><textarea asp-for="Input.Description" rows="3" class="form-control"></textarea></div>
+            </div>
+            <div class="d-flex gap-2 mt-3"><button type="submit" class="btn btn-primary">ذخیره</button><a asp-page="./Index" class="btn btn-outline-secondary">انصراف</a></div>
+        </form>
+    </section>
+}
+<section class="admin-panel mb-4">
+    <h2 class="h5 mb-3">فهرست نوع افراد</h2>
+    @if (Model.ListError is { } listError) { <p class="alert alert-warning mb-0" role="alert">@listError</p> }
+    else if (Model.Rows.Count == 0) { <p class="text-muted mb-0">نوع فردی ثبت نشده است.</p> }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th scope="col">عنوان</th><th scope="col">کد</th><th scope="col">توضیحات</th><th scope="col">عملیات</th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr><td>@row.Title</td><td><bdi>@row.Code</bdi></td><td>@(row.Description ?? "—")</td><td>
+                    <div class="d-flex gap-2">
+                        <a asp-page="./Index" asp-route-edit="@row.Id" class="btn btn-sm btn-outline-primary">ویرایش</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@row.Id" data-confirm="نوع فرد «@row.Title» غیرفعال شود؟" data-confirm-action="بله، حذف کن" data-confirm-danger="true"><button class="btn btn-sm btn-outline-danger" type="submit">حذف</button></form>
+                    </div>
+                </td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>

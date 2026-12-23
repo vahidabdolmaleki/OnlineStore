@@ -1,0 +1,73 @@
+@page
+@model Shop.Admin.Pages.Coupons.IndexModel
+@using Shop.Admin.Pages.Coupons
+@{
+    ViewData["Title"] = "کوپن‌ها";
+}
+<header class="admin-hero mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><small>مدیریت تخفیف‌ها</small><h1 class="h3 mt-2 mb-1">کوپن‌ها</h1><p class="mb-0">کدهای تخفیف، بازهٔ اعتبار و سهمیهٔ مصرف</p></div>
+    @if (Model.List is not null) { <a asp-page="./Index" asp-route-add="true" asp-route-number="@Model.Number" class="btn btn-light">ثبت کوپن</a> }
+</header>
+@if (Model.Success is { } success) { <div class="alert alert-success" role="status">@success</div> }
+@if (Model.Error is { } error) { <div class="alert alert-danger" role="alert">@error</div> }
+@if (Model.ShowForm)
+{
+    <section class="admin-panel mb-4">
+        <h2 class="h5">@(Model.EditId.HasValue ? "ویرایش کوپن" : "ثبت کوپن جدید")</h2>
+        @if (Model.EditId.HasValue) { <p class="text-muted">کد و مبلغ تخفیف بعد از ثبت قابل ویرایش نیستند.</p> }
+        <form method="post" asp-page-handler="Save" asp-route-edit="@Model.EditId" asp-route-number="@Model.Number">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="row g-3">
+                @if (!Model.EditId.HasValue)
+                {
+                    <div class="col-md-4"><label asp-for="Input.Code" class="form-label">کد تخفیف</label><input asp-for="Input.Code" class="form-control" dir="ltr" required maxlength="64" /></div>
+                    <div class="col-md-4"><label asp-for="Input.Type" class="form-label">نوع تخفیف</label><select asp-for="Input.Type" class="form-select"><option value="1">درصدی</option><option value="2">مبلغ ثابت (ریال)</option></select></div>
+                    <div class="col-md-4"><label asp-for="Input.Value" class="form-label">مقدار تخفیف</label><input asp-for="Input.Value" type="number" min="0.01" step="0.01" class="form-control" required /></div>
+                    <div class="col-md-6"><label asp-for="Input.MaxDiscountAmount" class="form-label">سقف تخفیف (ریال، اختیاری)</label><input asp-for="Input.MaxDiscountAmount" type="number" step="0.01" min="0.01" class="form-control" /></div>
+                    <div class="col-md-6"><label asp-for="Input.MinOrderAmount" class="form-label">حداقل مبلغ سفارش (ریال، اختیاری)</label><input asp-for="Input.MinOrderAmount" type="number" min="0" step="0.01" class="form-control" /></div>
+                }
+                <div class="col-12"><label asp-for="Input.Title" class="form-label">عنوان (اختیاری)</label><input asp-for="Input.Title" class="form-control" /></div>
+                <div class="col-md-6"><label asp-for="Input.Start" class="form-label">شروع (شمسی، ساعت تهران)</label><input asp-for="Input.Start" class="form-control" dir="ltr" placeholder="1405/10/02 14:30" required /></div>
+                <div class="col-md-6"><label asp-for="Input.End" class="form-label">پایان (شمسی، ساعت تهران)</label><input asp-for="Input.End" class="form-control" dir="ltr" placeholder="1405/10/09 14:30" required /></div>
+                <div class="col-md-6"><label asp-for="Input.UsageLimit" class="form-label">سقف استفادهٔ کل (اختیاری)</label><input asp-for="Input.UsageLimit" type="number" min="1" class="form-control" /></div>
+                <div class="col-md-6"><label asp-for="Input.UsageLimitPerPerson" class="form-label">سقف استفادهٔ هر مشتری (اختیاری)</label><input asp-for="Input.UsageLimitPerPerson" type="number" min="1" class="form-control" /></div>
+                @if (!Model.EditId.HasValue) { <div class="col-12"><label><input asp-for="Input.IsPublic" class="form-check-input" /> کوپن عمومی باشد</label></div> }
+            </div>
+            <div class="d-flex gap-2 mt-3"><button type="submit" class="btn btn-primary">ذخیره</button><a asp-page="./Index" asp-route-number="@Model.Number" class="btn btn-outline-secondary">انصراف</a></div>
+        </form>
+    </section>
+}
+@if (Model.List is { } list)
+{
+    <section class="admin-panel mb-4">
+        <h2 class="h5 mb-3">فهرست کوپن‌ها</h2>
+        @if (list.Items.Count == 0) { <p class="text-muted">در این صفحه کوپنی وجود ندارد.</p> }
+        <div class="order-line-grid">
+        @foreach (var row in list.Items)
+        {
+            <article class="order-line">
+                <div class="d-flex justify-content-between gap-2"><h3 class="h6"><bdi>@row.Code</bdi></h3><span class="badge @(row.IsActive ? "text-bg-success" : "text-bg-secondary")">@(row.IsActive ? "فعال" : "غیرفعال")</span></div>
+                @if (!string.IsNullOrWhiteSpace(row.Title)) { <p class="mb-1">@row.Title</p> }
+                <p class="mb-1">تخفیف: <bdi>@row.Value.ToString("#,0.##")</bdi> @(row.Type == 1 ? "درصد" : "ریال")</p>
+                <p class="small text-muted mb-2">از <bdi>@IndexModel.Format(row.StartDateUtc)</bdi> تا <bdi>@IndexModel.Format(row.EndDateUtc)</bdi> · مصرف: @row.UsageCount از @(row.UsageLimit?.ToString() ?? "نامحدود")</p>
+                <div class="d-flex gap-2">
+                    <a asp-page="./Index" asp-route-edit="@row.Id" asp-route-number="@Model.Number" class="btn btn-sm btn-outline-primary">ویرایش</a>
+                    @if (row.IsActive)
+                    {
+                        <form method="post" asp-page-handler="Deactivate" asp-route-id="@row.Id" asp-route-number="@Model.Number" data-confirm="کوپن «@row.Code» غیرفعال می‌شود و دیگر در خرید پذیرفته نمی‌شود. مطمئنید؟" data-confirm-action="بله، غیرفعال کن" data-confirm-danger="true"><button class="btn btn-sm btn-outline-danger" type="submit">حذف (غیرفعال‌سازی)</button></form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Activate" asp-route-id="@row.Id" asp-route-number="@Model.Number" data-confirm="کوپن «@row.Code» دوباره فعال می‌شود. مطمئنید؟" data-confirm-action="بله، فعال کن"><button class="btn btn-sm btn-outline-success" type="submit">فعال‌سازی</button></form>
+                    }
+                </div>
+            </article>
+        }
+        </div>
+        <nav class="d-flex gap-2 align-items-center mt-3" aria-label="صفحات کوپن‌ها">
+            @if (Model.Number > 1) { <a class="btn btn-sm btn-outline-secondary" asp-page="./Index" asp-route-number="@(Model.Number - 1)">قبلی</a> }
+            <span>صفحهٔ @Model.Number</span>
+            @if ((long)Model.Number * list.PageSize < list.TotalCount) { <a class="btn btn-sm btn-outline-secondary" asp-page="./Index" asp-route-number="@(Model.Number + 1)">بعدی</a> }
+        </nav>
+    </section>
+}

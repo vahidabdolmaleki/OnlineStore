@@ -27,13 +27,12 @@ public class ProductReviewService(IUnitOfWork unitOfWork)
         return await MapReviewsAsync(reviews);
     }
 
-    public async Task<IReadOnlyList<ProductReviewDto>> GetPendingAsync()
-    {
-        var reviews = await unitOfWork.Repository<ProductReview>()
-            .GetAsync(r =>
-                r.IsActive &&
-                r.Status == ReviewStatus.Pending);
+    public Task<IReadOnlyList<ProductReviewDto>> GetPendingAsync() => GetForModerationAsync(ReviewStatus.Pending, null);
 
+    public async Task<IReadOnlyList<ProductReviewDto>> GetForModerationAsync(ReviewStatus status, int? productId)
+    {
+        var reviews = await unitOfWork.Repository<ProductReview>().GetAsync(r =>
+            r.IsActive && r.Status == status && (!productId.HasValue || r.ProductId == productId));
         return await MapReviewsAsync(reviews);
     }
 
@@ -96,8 +95,8 @@ public class ProductReviewService(IUnitOfWork unitOfWork)
         int id,
         ReviewStatus status)
     {
-        if (status is not (ReviewStatus.Approved or ReviewStatus.Rejected))
-            return (false, "وضعیت باید Approved یا Rejected باشد.");
+        if (!Enum.IsDefined(status))
+            return (false, "وضعیت نظر نامعتبر است.");
 
         var review = await unitOfWork.Repository<ProductReview>()
             .GetByIdAsync(id);
@@ -105,8 +104,8 @@ public class ProductReviewService(IUnitOfWork unitOfWork)
         if (review is null || !review.IsActive)
             return (false, "نظر یافت نشد.");
 
-        if (review.Status != ReviewStatus.Pending)
-            return (false, "فقط نظر در انتظار بررسی قابل تأیید یا رد است.");
+        if (review.Status == status || (review.Status != ReviewStatus.Pending && status != ReviewStatus.Pending))
+            return (false, "وضعیت نظر تغییر کرده است؛ فهرست را دوباره بارگذاری کنید.");
 
         review.Status = status;
         review.EditDateUtc = DateTime.UtcNow;
@@ -115,9 +114,12 @@ public class ProductReviewService(IUnitOfWork unitOfWork)
         // موجودیت Track می‌شود و نیازی به Update دوباره نیست.
         await unitOfWork.CompleteAsync();
 
-        return (true, status == ReviewStatus.Approved
-            ? "نظر تأیید شد."
-            : "نظر رد شد.");
+        return (true, status switch
+        {
+            ReviewStatus.Approved => "نظر تأیید شد.",
+            ReviewStatus.Rejected => "نظر رد شد.",
+            _ => "نظر به صف بررسی برگشت."
+        });
     }
 
     private async Task<IReadOnlyList<ProductReviewDto>> MapReviewsAsync(

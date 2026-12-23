@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment PeopleEnvironment
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8" />
@@ -40,6 +41,20 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-page="/Categories/Index">دسته‌بندی‌ها</a>
+                        </li>
+                        @if (Shop.Admin.Pages.Persons.IndexModel.IsAvailable(PeopleEnvironment, Context))
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-page="/Reviews/Index">نظرات محصولات</a></li>
+                            <li class="nav-item dropdown">
+                                <button class="nav-link text-dark dropdown-toggle" type="button" id="peopleMenu" data-bs-toggle="dropdown" aria-expanded="false">اطلاعات افراد</button>
+                                <ul class="dropdown-menu" aria-labelledby="peopleMenu">
+                                    <li><a class="dropdown-item" asp-page="/Persons/Index">افراد</a></li>
+                                    <li><a class="dropdown-item" asp-page="/PersonTypes/Index">نوع افراد</a></li>
+                                </ul>
+                            </li>
+                        }
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-page="/Coupons/Index">کوپن‌ها</a>
                         </li>
                         <li class="nav-item dropdown">
                             <button class="nav-link text-dark dropdown-toggle" type="button" id="income-menu" data-bs-toggle="dropdown" aria-expanded="false">درآمد</button>

@@ -1,0 +1,56 @@
+@page
+@model Shop.Admin.Pages.Reviews.IndexModel
+@using Shop.Admin.Pages.Reviews
+@{ ViewData["Title"] = "نظرات محصولات"; var undo = Model.UndoId; }
+<header class="admin-hero mb-4"><h1 class="h3">نظرات محصولات</h1><p class="mb-0">نظرها را بررسی کنید یا تصمیم قبلی را تغییر دهید.</p></header>
+@if (Model.Success is { } success)
+{
+    <div class="alert alert-success d-flex flex-wrap align-items-center gap-2" role="status">
+        <span>@success</span>
+        @if (undo is { } id)
+        {
+            <form method="post" asp-page-handler="Decide" asp-route-id="@id" asp-route-productId="@Model.ProductId" asp-route-tab="3" asp-route-target="1"><button class="btn btn-sm btn-outline-success">واگرد رد و بازگشت به صف</button></form>
+        }
+    </div>
+}
+@if (Model.Error is { } error) { <p class="alert alert-warning" role="alert">@error</p> }
+<section class="admin-panel mb-3">
+    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+        <input type="hidden" name="tab" value="@Model.Tab" />
+        <label for="productId">شناسهٔ محصول (اختیاری)</label><input id="productId" name="productId" type="number" min="1" value="@Model.ProductId" class="form-control w-auto" />
+        <button class="btn btn-outline-primary">فیلتر</button>
+        @if (Model.ProductId.HasValue) { <a asp-page="./Index" asp-route-tab="@Model.Tab" class="btn btn-link">همهٔ محصولات</a> }
+    </form>
+</section>
+<nav class="nav nav-pills gap-2 mb-3" aria-label="وضعیت نظرات">
+@foreach (var tab in new[] { 1, 2, 3 })
+{
+    <a asp-page="./Index" asp-route-tab="@tab" asp-route-productId="@Model.ProductId" class="nav-link @(Model.Tab == tab ? "active" : "")" aria-current="@(Model.Tab == tab ? "page" : null)">@IndexModel.Label(tab)</a>
+}
+</nav>
+<section class="admin-panel mb-4">
+    <h2 class="h5 mb-3">@IndexModel.Label(Model.Tab) @if (Model.Rows is { } all) { <span class="badge text-bg-secondary">@IndexModel.PersianDigits(all.Count)</span> }</h2>
+    @if (Model.Rows is not { } rows) { <p class="alert alert-danger mb-0" role="alert">نظرات دریافت نشدند. بررسی کنید نسخهٔ جدید API در محیط Development اجرا شده باشد.</p> }
+    else if (rows.Count == 0) { <p class="text-muted mb-0">نظری با این وضعیت و فیلتر وجود ندارد.</p> }
+    else foreach (var review in rows)
+    {
+        <article class="border rounded p-3 mb-3">
+            <h3 class="h6">@(string.IsNullOrWhiteSpace(review.Title) ? "نظر بدون عنوان" : review.Title)</h3>
+            <p class="small text-muted mb-2"><a asp-page="./Index" asp-route-tab="@Model.Tab" asp-route-productId="@review.ProductId">محصول @IndexModel.PersianDigits(review.ProductId)</a> · <bdi>@review.ReviewerName</bdi> · امتیاز @IndexModel.PersianDigits(review.Rating) از ۵ · <bdi>@IndexModel.Format(review.CreateDateUtc)</bdi>
+                @if (review.IsVerifiedPurchase) { <span class="badge text-bg-secondary">خرید تأییدشده</span> }
+            </p>
+            <p style="white-space:pre-wrap; overflow-wrap:anywhere">@review.Comment</p>
+            <div class="d-flex gap-2 flex-wrap">
+            @if (Model.Tab == 1)
+            {
+                <form method="post" asp-page-handler="Decide" asp-route-id="@review.Id" asp-route-productId="@Model.ProductId" asp-route-tab="1" asp-route-target="2"><button class="btn btn-sm btn-success">تأیید و انتشار</button></form>
+                <form method="post" asp-page-handler="Decide" asp-route-id="@review.Id" asp-route-productId="@Model.ProductId" asp-route-tab="1" asp-route-target="3"><button class="btn btn-sm btn-outline-danger">رد نظر</button></form>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Decide" asp-route-id="@review.Id" asp-route-productId="@Model.ProductId" asp-route-tab="@Model.Tab" asp-route-target="1" data-confirm="@(Model.Tab == 2 ? "نظر از نمایش عمومی خارج شود و به صف بررسی برگردد؟" : null)"><button class="btn btn-sm btn-outline-primary">@(Model.Tab == 2 ? "لغو انتشار و بازگشت به صف" : "بازگشت به صف بررسی")</button></form>
+            }
+            </div>
+        </article>
+    }
+</section>

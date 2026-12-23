@@ -7,6 +7,7 @@ public interface IProductReviewService
 {
     Task<IReadOnlyList<ProductReviewDto>> GetApprovedByProductIdAsync(int productId);
     Task<IReadOnlyList<ProductReviewDto>> GetPendingAsync();
+    Task<IReadOnlyList<ProductReviewDto>> GetForModerationAsync(ReviewStatus status, int? productId);
 
     Task<(bool Success, string Message, ProductReviewDto? Data)> CreateAsync(
         CreateProductReviewDto dto);

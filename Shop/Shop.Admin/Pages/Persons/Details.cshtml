@@ -1,0 +1,52 @@
+@page "{id:int}"
+@model Shop.Admin.Pages.Persons.DetailsModel
+@{ ViewData["Title"] = "پروندهٔ فرد"; }
+<header class="admin-hero mb-4 d-flex justify-content-between align-items-center gap-3">
+    <div><h1 class="h3">پروندهٔ فرد</h1>@if (Model.Person is { } person) { <p class="mb-0">@person.FirstName @person.LastName</p> }</div>
+    <a asp-page="./Index" asp-route-query="@Request.Query["query"]" asp-route-typeId="@Request.Query["typeId"]" asp-route-number="@Request.Query["number"]" class="btn btn-light">بازگشت به فهرست</a>
+</header>
+@if (Model.Person is { } p)
+{
+    <section class="admin-panel mb-4">
+        <h2 class="h5 mb-3">مشخصات فرد</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">نام و نام خانوادگی</dt><dd class="col-sm-8">@p.FirstName @p.LastName</dd>
+            <dt class="col-sm-4">شناسه</dt><dd class="col-sm-8">@p.Id</dd>
+            <dt class="col-sm-4">موبایل</dt><dd class="col-sm-8"><bdi>@(p.PhoneNumber ?? "—")</bdi></dd>
+            <dt class="col-sm-4">ایمیل</dt><dd class="col-sm-8"><bdi>@(p.Email ?? "—")</bdi></dd>
+            <dt class="col-sm-4">نوع فرد</dt><dd class="col-sm-8">@(p.PersonTypeTitle ?? "—")</dd>
+            <dt class="col-sm-4">امتیاز</dt><dd class="col-sm-8">@p.Score</dd>
+        </dl>
+    </section>
+    <section class="admin-panel mb-4">
+        <h2 class="h5 mb-3">آدرس‌های ثبت‌شده @if (Model.Addresses is { } addresses) { <span class="badge text-bg-secondary">@addresses.Count</span> }</h2>
+        @if (Model.Addresses is null) { <p class="alert alert-warning mb-0" role="alert">آدرس‌ها دریافت نشدند؛ صفحه را دوباره بارگذاری کنید.</p> }
+        else if (Model.Addresses.Count == 0) { <p class="text-muted mb-0">آدرسی ثبت نشده است.</p> }
+        else
+        {
+            <div class="row g-3">
+            @foreach (var a in Model.Addresses)
+            {
+                <div class="col-lg-6"><article class="border rounded p-3 h-100">
+                    <h3 class="h6">@a.Title @if (a.IsDefault) { <span class="badge text-bg-secondary">پیش‌فرض</span> }</h3>
+                    <address class="mb-2">
+                        @a.Street
+                        @if (!string.IsNullOrWhiteSpace(a.Alley)) { <span>، کوچه @a.Alley</span> }
+                        @if (!string.IsNullOrWhiteSpace(a.Number)) { <span>، پلاک @a.Number</span> }
+                        @if (!string.IsNullOrWhiteSpace(a.Unit)) { <span>، واحد @a.Unit</span> }
+                    </address>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4">گیرنده</dt><dd class="col-sm-8">@(a.ReceiverName ?? "—")</dd>
+                        <dt class="col-sm-4">تلفن گیرنده</dt><dd class="col-sm-8"><bdi>@(a.ReceiverPhone ?? "—")</bdi></dd>
+                        <dt class="col-sm-4">کد پستی</dt><dd class="col-sm-8"><bdi>@(a.PostalCode ?? "—")</bdi></dd>
+                        <dt class="col-sm-4">شناسهٔ شهر</dt><dd class="col-sm-8">@a.StateCityId</dd>
+                        @if (!string.IsNullOrWhiteSpace(a.Description)) { <dt class="col-sm-4">توضیحات</dt><dd class="col-sm-8">@a.Description</dd> }
+                        @if (a.Latitude.HasValue && a.Longitude.HasValue) { <dt class="col-sm-4">مختصات</dt><dd class="col-sm-8"><bdi>@a.Latitude, @a.Longitude</bdi></dd> }
+                    </dl>
+                </article></div>
+            }
+            </div>
+        }
+    </section>
+}
+else { <p class="alert alert-danger" role="alert">اطلاعات فرد دریافت نشد. اتصال به API را بررسی کنید.</p> }
