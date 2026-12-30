@@ -1,0 +1,88 @@
+@page
+@model Shop.Admin.Pages.Warehouses.IndexModel
+@{ ViewData["Title"] = "انبار و موجودی"; }
+<header class="admin-hero mb-4" dir="rtl"><small>انبارداری</small><h1 class="h3">انبار و موجودی</h1><p>ثبت انبار، ورود کالا و مشاهدهٔ گردش موجودی</p></header>
+@if (Model.Notice is { } notice) { <div class="alert alert-success" role="status">@notice</div> }
+<div asp-validation-summary="All" class="text-danger"></div>
+@foreach (var error in Model.Errors) { <div class="alert alert-danger" role="alert">@error</div> }
+<section class="admin-panel mb-4" dir="rtl">
+    <h2 class="h5">ثبت انبار</h2>
+    <form method="post" asp-page-handler="Warehouse" class="row g-3">
+        <div class="col-md-6"><label asp-for="WarehouseForm.Title" class="form-label">نام انبار</label><input asp-for="WarehouseForm.Title" class="form-control" maxlength="200" required /></div>
+        <div class="col-md-6"><label asp-for="WarehouseForm.Code" class="form-label">کد انبار</label><input asp-for="WarehouseForm.Code" class="form-control" dir="ltr" maxlength="50" required /></div>
+        <div class="col-12"><label asp-for="WarehouseForm.Description" class="form-label">توضیحات (اختیاری)</label><textarea asp-for="WarehouseForm.Description" class="form-control" rows="2" maxlength="1000"></textarea></div>
+        <div><button class="btn btn-primary">ثبت انبار</button></div>
+    </form>
+</section>
+@if (Model.Warehouses.Length > 0)
+{
+    <section class="admin-panel mb-4" dir="rtl">
+        <h2 class="h5">انتخاب انبار و محصول</h2>
+        <form method="get" asp-page="./Index" class="row g-3 align-items-end">
+            <div class="col-md-5"><label for="warehouseId" class="form-label">انبار</label><select id="warehouseId" name="warehouseId" class="form-select">@foreach (var row in Model.Warehouses) { <option value="@row.Id" selected="@(row.Id == Model.WarehouseId)">@row.Title — @row.Code</option> }</select></div>
+            <div class="col-md-5"><label for="productId" class="form-label">محصول برای ثبت ورود</label><select id="productId" name="productId" class="form-select"><option value="0">انتخاب محصول</option>@foreach (var row in Model.Products) { <option value="@row.Id" selected="@(row.Id == Model.ProductId)">@row.Name</option> }</select></div>
+            <div class="col-md-2"><button class="btn btn-outline-primary">نمایش</button></div>
+        </form>
+    </section>
+    <section class="admin-panel mb-4" dir="rtl">
+        <h2 class="h5">ثبت ورود کالا</h2>
+        @if (Model.ProductId == 0) { <p>ابتدا محصول را انتخاب کنید و «نمایش» را بزنید.</p> }
+        else if (Model.Variants.Length == 0) { <p>تنوعی برای انتخاب در دسترس نیست. تنوع‌ها را در صفحهٔ ویرایش محصول بررسی کنید.</p> }
+        else
+        {
+            <p>@Model.ProductLabel(Model.ProductId) — @Model.Warehouses.First(x => x.Id == Model.WarehouseId).Title</p>
+            <form method="post" asp-page-handler="Receive" class="row g-3" data-confirm="ورود کالا با تعداد واردشده ثبت شود؟" data-confirm-action="ثبت ورود">
+                <input type="hidden" name="Receipt.WarehouseId" value="@Model.WarehouseId" />
+                <input type="hidden" name="Receipt.ProductId" value="@Model.ProductId" />
+                <div class="col-md-6"><label asp-for="Receipt.ProductVariantId" class="form-label">تنوع (کد انبارداری)</label><select asp-for="Receipt.ProductVariantId" class="form-select" required><option value="">انتخاب تنوع</option>@foreach (var variant in Model.Variants) { <option value="@variant.Id">@(variant.Sku ?? "بدون کد") — شناسه @variant.Id</option> }</select></div>
+                <div class="col-md-6"><label asp-for="Receipt.Quantity" class="form-label">تعداد ورودی</label><input asp-for="Receipt.Quantity" type="number" min="1" class="form-control" required /><small class="text-muted">به واحد فروش تنوع وارد کنید؛ مثلاً تعداد بسته.</small></div>
+                <div class="col-12"><label asp-for="Receipt.Description" class="form-label">شرح ورود (اختیاری)</label><textarea asp-for="Receipt.Description" class="form-control" rows="2" maxlength="500"></textarea></div>
+                <div><button class="btn btn-primary">ثبت ورود کالا</button></div>
+            </form>
+        }
+    </section>
+    <section class="admin-panel mb-4" dir="rtl">
+        <h2 class="h5">موجودی انبار انتخاب‌شده</h2>
+        @if (Model.Balances is { Length: 0 }) { <p>هنوز موجودی ثبت نشده است.</p> }
+        @if (Model.Balances is { Length: > 0 } balances)
+        {
+            <div class="table-responsive"><table class="table align-middle"><thead><tr><th>محصول</th><th>شناسه تنوع</th><th>موجودی کل</th><th>رزروشده</th><th>قابل فروش</th></tr></thead><tbody>
+            @foreach (var row in balances) { <tr><td>@Model.ProductLabel(row.ProductId)</td><td>@row.ProductVariantId</td><td>@row.Quantity</td><td>@row.ReservedQuantity</td><td>@row.AvailableQuantity</td></tr> }
+            </tbody></table></div>
+        }
+    </section>
+    <section class="admin-panel mb-4" dir="rtl">
+        <h2 class="h5">گردش انبار</h2>
+        @if (Model.Movements is { } movements)
+        {
+            @if (movements.Items.Length == 0) { <p>گردشی برای نمایش نیست.</p> }
+            else
+            {
+                <div class="table-responsive"><table class="table align-middle"><thead><tr><th>شناسه</th><th>محصول</th><th>شناسه تنوع</th><th>نوع گردش</th><th>تعداد</th><th>شرح</th><th>عملیات</th></tr></thead><tbody>
+                @foreach (var row in movements.Items)
+                {
+                    <tr><td>@row.Id</td><td>@Model.ProductLabel(row.ProductId)</td><td>@row.ProductVariantId</td>
+                        <td>@Shop.Admin.Pages.Warehouses.IndexModel.MovementLabel(row.TransactionType)</td>
+                        <td>@row.Quantity @if (row.EffectiveQuantity is long effective && effective != row.Quantity) { <small class="d-block text-muted">پس از اصلاح: @effective</small> }</td>
+                        <td>@row.Description @if (row.ReferenceType == "ReceiptCorrection") { <small class="d-block text-muted">اصلاح گردش @row.ReferenceId</small> }</td>
+                        <td>@if (row.TransactionType == "Purchase" && row.EffectiveQuantity.HasValue)
+                        {
+                            <details><summary>اصلاح تعداد</summary>
+                                <form method="post" asp-page-handler="Correct" asp-route-warehouseId="@Model.WarehouseId" asp-route-productId="@Model.ProductId" asp-route-movementPage="@Model.MovementPageNumber" asp-route-movementId="@row.Id" class="d-grid gap-2 mt-2" data-confirm="این اصلاح در موجودی اعمال و در گردش انبار ثبت شود؟" data-confirm-action="ثبت اصلاح">
+                                    <label>تعداد صحیح<input name="Correction.Quantity" type="number" min="0" max="2147483647" step="1" value="@((row.EffectiveQuantity ?? row.Quantity).ToString(System.Globalization.CultureInfo.InvariantCulture))" class="form-control" required /></label>
+                                    <label>دلیل اصلاح<textarea name="Correction.Reason" maxlength="500" class="form-control" required></textarea></label>
+                                    <button class="btn btn-sm btn-outline-primary">ثبت اصلاح</button>
+                                </form>
+                            </details>
+                        }</td>
+                    </tr>
+                }
+                </tbody></table></div>
+            }
+            <nav class="d-flex gap-2" aria-label="صفحه‌بندی گردش انبار">
+                @if (Model.MovementPageNumber > 1) { <a class="btn btn-outline-secondary" asp-page="./Index" asp-route-warehouseId="@Model.WarehouseId" asp-route-productId="@Model.ProductId" asp-route-movementPage="@(Model.MovementPageNumber - 1)">قبلی</a> }
+                @if (movements.HasNextPage && Model.MovementPageNumber < 1000000) { <a class="btn btn-outline-secondary" asp-page="./Index" asp-route-warehouseId="@Model.WarehouseId" asp-route-productId="@Model.ProductId" asp-route-movementPage="@(Model.MovementPageNumber + 1)">بعدی</a> }
+            </nav>
+        }
+    </section>
+}

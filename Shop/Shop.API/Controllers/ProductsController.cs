@@ -69,7 +69,7 @@ public class ProductsController(IProductService productService) : ControllerBase
     }
 
     /// <summary>حذف منطقی محصول</summary>
-    /// <remarks>محصول را منطقی غیرفعال می‌کند؛ در صورت نبودن محصول یا ناموفق بودن عملیات، ۴۰۴ می‌دهد.</remarks>
+    /// <remarks>محصول را منطقی حذف می‌کند؛ در صورت نبودن محصول یا ناموفق بودن عملیات، ۴۰۴ می‌دهد.</remarks>
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -77,7 +77,7 @@ public class ProductsController(IProductService productService) : ControllerBase
         if (!result)
             return NotFound(new { message = $"محصول با شناسه {id} یافت نشد یا حذف ناموفق بود." });
 
-        return Ok(new { message = "محصول با موفقیت غیرفعال (حذف منطقی) شد." });
+        return Ok(new { message = "محصول با موفقیت حذف (حذف منطقی) شد." });
     }
 
     // جزئیات محصول

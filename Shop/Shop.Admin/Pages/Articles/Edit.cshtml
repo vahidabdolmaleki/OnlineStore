@@ -1,0 +1,93 @@
+@page "{id:int?}"
+@model Shop.Admin.Pages.Articles.EditModel
+@using Shop.Admin.Pages.Articles
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "ویرایش مقاله" : "مقالهٔ جدید";
+}
+<section dir="rtl">
+<h1 class="h3">@ViewData["Title"]</h1>
+<div class="mb-3"><a class="btn btn-outline-secondary" asp-page="Index">بازگشت به مقاله‌ها</a></div>
+@if (Model.Error is not null) { <div class="alert alert-danger mt-3" role="alert">@Model.Error</div> }
+@if (Model.Ready)
+{
+    <form method="post" enctype="multipart/form-data" class="mt-3">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-8"><label asp-for="Input.Title" class="form-label">عنوان</label><input asp-for="Input.Title" class="form-control" required /></div>
+            <div class="col-md-4"><label asp-for="Input.Slug" class="form-label">نامک (بخش آخر نشانی مقاله)</label><input asp-for="Input.Slug" class="form-control" dir="auto" placeholder="راهنمای-انتخاب-ظرف" required /><div class="form-text">برای عنوان «راهنمای انتخاب ظرف»، بنویسید «راهنمای انتخاب ظرف»؛ فاصله‌ها موقع ذخیره به خط تیره تبدیل می‌شوند: <bdi>راهنمای-انتخاب-ظرف</bdi>. نامک کوتاه و یکتا باشد؛ برای مقالهٔ منتشرشده بدون نیاز تغییرش ندهید.</div></div>
+            <div class="col-12"><label asp-for="Input.Summary" class="form-label">خلاصه</label><textarea asp-for="Input.Summary" class="form-control" rows="2"></textarea></div>
+            <div class="col-12"><label asp-for="Input.Content" class="form-label">متن مقاله</label><textarea asp-for="Input.Content" class="form-control" rows="10" required></textarea></div>
+            <div class="col-md-4"><label asp-for="Input.Status" class="form-label">وضعیت</label>
+                <select asp-for="Input.Status" class="form-select">
+                @for (var i = 1; i < ArticleDisplay.StatusLabels.Length; i++) { <option value="@i">@ArticleDisplay.Status(i)</option> }
+                </select>
+            </div>
+            <div class="col-md-4"><label asp-for="Schedule" class="form-label">موعد شمسی (ساعت تهران)</label><input asp-for="Schedule" dir="ltr" class="form-control" placeholder="۱۴۰۶/۰۱/۰۱ ۱۴:۳۰" /><small class="text-muted">فقط برای وضعیت زمان‌بندی‌شده</small></div>
+            <div class="col-md-4"><label asp-for="Input.ReadingTimeMinutes" class="form-label">زمان مطالعه (دقیقه)</label><input asp-for="Input.ReadingTimeMinutes" class="form-control" /></div>
+            <div class="col-md-4"><label asp-for="Input.ArticleCategoryId" class="form-label">دستهٔ مقاله</label> <a class="btn btn-sm btn-outline-primary mb-1" asp-page="Taxonomy" asp-route-add="true" target="_blank" rel="noopener">افزودن دسته‌بندی (تب جدید)</a><select asp-for="Input.ArticleCategoryId" class="form-select"><option value="">بدون دسته</option>@foreach (var item in Model.Categories) { <option value="@item.Id">@item.Title</option> }</select></div>
+            <div class="col-md-4"><label asp-for="Input.AuthorPersonId" class="form-label">شناسهٔ نویسنده (اختیاری)</label><input asp-for="Input.AuthorPersonId" class="form-control" min="1" /></div>
+
+            <fieldset class="col-12"><legend class="h6">برچسب‌ها</legend>
+              @if (Model.Tags.Count == 0) { <p class="text-muted">هنوز برچسبی ثبت نشده.</p> }
+              <div class="d-flex flex-wrap gap-3">
+                @foreach (var tag in Model.Tags)
+                { <label class="form-check"><input class="form-check-input" type="checkbox" name="Input.TagIds" value="@tag.Id" checked="@(Model.Input.TagIds.Contains(tag.Id))" /> @tag.Title</label> }
+              </div>
+            </fieldset>
+            <div class="col-12 d-flex flex-wrap gap-4">
+                <label class="form-check"><input asp-for="Input.IsFeatured" class="form-check-input" /> مقالهٔ شاخص</label>
+                <label class="form-check"><input asp-for="Input.AllowComments" class="form-check-input" /> اجازهٔ ثبت نظر (تنظیم مقاله)</label>
+            </div>
+        </div>
+        <details class="border rounded p-3 my-3">
+            <summary>تنظیمات سئو</summary>
+            <div class="row g-3 mt-1">
+                <div class="col-md-6"><label asp-for="Input.MetaTitle" class="form-label">عنوان سئو</label><input asp-for="Input.MetaTitle" class="form-control" /><div class="form-text">عنوان پیشنهادی در نتایج جست‌وجو؛ مثال: «راهنمای انتخاب ظروف غذاخوری | ظروف‌لند»</div></div>
+                <div class="col-md-6"><label asp-for="Input.CanonicalUrl" class="form-label">آدرس کنونیکال</label><input asp-for="Input.CanonicalUrl" dir="ltr" class="form-control" /><div class="form-text">نشانی کامل نسخهٔ اصلی مقاله، وقتی همین محتوا با چند آدرس در دسترس است. اگر نشانی دیگری برای نسخهٔ اصلی تعیین نکرده‌اید، خالی بگذارید.</div></div>
+                <div class="col-12"><label asp-for="Input.MetaDescription" class="form-label">توضیح سئو</label><textarea asp-for="Input.MetaDescription" class="form-control"></textarea><div class="form-text">خلاصهٔ پیشنهادی در نتایج جست‌وجو؛ مثال: «تفاوت ظروف چینی و سنگی را بشناسید و سرویس مناسب مصرف روزانه را انتخاب کنید.»</div></div>
+                <div class="col-md-6"><label asp-for="Input.FocusKeyword" class="form-label">عبارت کلیدی اصلی</label><input asp-for="Input.FocusKeyword" class="form-control" /><div class="form-text">یک عبارت که موضوع اصلی مقاله را بیان می‌کند؛ مثال: «انتخاب ظروف غذاخوری».</div></div>
+                <div class="col-md-6"><label asp-for="Input.MetaKeywords" class="form-label">کلمات کلیدی</label><input asp-for="Input.MetaKeywords" class="form-control" /><div class="form-text">اختیاری؛ عبارت‌ها را با ویرگول فارسی (،) یا انگلیسی (,) جدا کنید. مثال: «ظروف چینی، سرویس غذاخوری، ظروف روزمره». گوگل از این فیلد برای رتبه‌بندی استفاده نمی‌کند.</div></div>
+            </div>
+        </details>
+        <fieldset class="border rounded p-3 my-3" data-article-gallery data-image-base="@Model.ImageBase">
+            <legend class="h6">گالری تصاویر</legend><p class="text-muted">عکس را انتخاب کنید؛ پیش‌نمایش همین‌جا نمایش داده می‌شود و فایل فقط با ذخیرهٔ مقاله ارسال می‌شود. سیستم نام فایل را می‌سازد. فرمت JPEG، PNG یا WebP، تا ۵۰۰ کیلوبایت برای هر عکس (حجم پیشنهادی: ۳۰۰ کیلوبایت یا کمتر).</p>
+            <p class="form-text">متن جایگزین، محتوای تصویر را برای صفحه‌خوان و زمانی که عکس بار نمی‌شود توصیف می‌کند؛ مثلاً «بشقاب سفید با لبهٔ آبی». زیرنویس در کنار عکس به خواننده نمایش داده می‌شود.</p>
+            <div class="mb-3"><label asp-for="FeaturedSelection" class="form-label">تصویر شاخص (اختیاری)</label><select asp-for="FeaturedSelection" class="form-select" data-featured><option value="">بدون تصویر شاخص</option>@if (Model.Input.FeaturedImageId.HasValue) { <option value="keep">حفظ تصویر شاخص فعلی</option> }@foreach (var image in Model.Images.Where(i => !string.IsNullOrWhiteSpace(i.Url)).DistinctBy(i => i.Url)) { <option value="@image.Url">@(string.IsNullOrWhiteSpace(image.AltText) ? image.FileName : image.AltText)</option> }</select><div class="form-text">عکسی که برای معرفی مقاله استفاده می‌شود؛ از تصاویر همین گالری انتخاب کنید.</div></div>
+            <div data-gallery-message role="status" class="text-muted"></div>
+            <div data-gallery-rows>
+            @for (var i = 0; i < Model.Images.Count; i++)
+            {
+                var image = Model.Images[i];
+                <div data-image-row class="border rounded p-2 mb-2 row g-2 mx-0">
+                    <input type="hidden" name="Images[@i].Url" data-field="Url" value="@image.Url" />
+                    <input type="hidden" name="Images[@i].FileName" data-field="FileName" value="@image.FileName" />
+                    <img data-image-preview hidden alt="" class="object-fit-contain" style="width:96px;height:72px" />
+                    <label class="col-12">تعویض عکس <input type="file" name="Photos[@i]" data-gallery-file class="form-control" accept="image/jpeg,image/png,image/webp" /><span class="form-text" data-upload-status aria-live="polite">@image.FileName</span></label>
+                    <label class="col-md-4">متن جایگزین <input name="Images[@i].AltText" data-field="AltText" value="@image.AltText" class="form-control" maxlength="300" /></label>
+                    <label class="col-md-4">زیرنویس <input name="Images[@i].Caption" data-field="Caption" value="@image.Caption" class="form-control" maxlength="500" /></label>
+                    <label class="col-md-2">ترتیب <input name="Images[@i].SortOrder" data-field="SortOrder" value="@image.SortOrder" class="form-control" type="number" min="0" required /></label>
+                    <div class="col-md-2 align-self-end"><button type="button" class="btn btn-outline-danger" data-remove-image>برداشتن</button></div>
+                </div>
+            }
+            </div>
+            <template data-gallery-template>
+                <div data-image-row class="border rounded p-2 mb-2 row g-2 mx-0">
+                    <input type="hidden" data-field="Url" /><input type="hidden" data-field="FileName" />
+                    <img data-image-preview hidden alt="" class="object-fit-contain" style="width:96px;height:72px" />
+                    <label class="col-12">انتخاب عکس <input type="file" data-gallery-file class="form-control" accept="image/jpeg,image/png,image/webp" /><span class="form-text" data-upload-status aria-live="polite"></span></label>
+                    <label class="col-md-4">متن جایگزین <input data-field="AltText" class="form-control" maxlength="300" /></label>
+                    <label class="col-md-4">زیرنویس <input data-field="Caption" class="form-control" maxlength="500" /></label>
+                    <label class="col-md-2">ترتیب <input data-field="SortOrder" value="0" class="form-control" type="number" min="0" required /></label>
+                    <div class="col-md-2 align-self-end"><button type="button" class="btn btn-outline-danger" data-remove-image>برداشتن</button></div>
+                </div>
+            </template>
+            <button type="button" class="btn btn-outline-secondary" data-add-image>افزودن تصویر</button>
+        </fieldset>
+        <label class="form-check my-3"><input asp-for="Confirmed" class="form-check-input" required /> ثبت مقاله با وضعیت انتخاب‌شده را تأیید می‌کنم.</label>
+        <button class="btn btn-primary">ذخیرهٔ مقاله</button>
+    </form>
+}
+</section>
+@section Scripts {
+    <script src="~/js/admin-article-gallery.js" asp-append-version="true"></script>
+}

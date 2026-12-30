@@ -1,4 +1,4 @@
-﻿namespace Shop.Application.DTOs.Warehouses;
+namespace Shop.Application.DTOs.Warehouses;
 
 public sealed record WarehouseMovementDto(
     int Id,
@@ -8,7 +8,8 @@ public sealed record WarehouseMovementDto(
     int Quantity,
     string? ReferenceType,
     int? ReferenceId,
-    string? Description);
+    string? Description,
+    long? EffectiveQuantity = null);
 
 public sealed record WarehouseMovementsPageDto(
     int Page,

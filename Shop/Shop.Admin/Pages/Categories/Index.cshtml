@@ -46,7 +46,7 @@
                 <div class="d-flex flex-wrap gap-2">
                     <a asp-page="./Index" asp-route-add="true" asp-route-parent="@row.Id" class="btn btn-sm btn-outline-secondary">افزودن زیرشاخه</a>
                     <a asp-page="./Index" asp-route-edit="@row.Id" class="btn btn-sm btn-outline-primary">ویرایش</a>
-                    <form method="post" asp-page-handler="Delete" asp-route-id="@row.Id" data-confirm="آیا از غیرفعال کردن دستهٔ «@row.Title» مطمئنید؟" data-confirm-action="بله، حذف شود" data-confirm-danger="true">
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@row.Id" data-confirm="آیا از حذف کردن دستهٔ «@row.Title» مطمئنید؟" data-confirm-action="بله، حذف شود" data-confirm-danger="true">
                         <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
                     </form>
                 </div>

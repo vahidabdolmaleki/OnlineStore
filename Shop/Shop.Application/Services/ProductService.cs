@@ -1,4 +1,4 @@
-﻿using Shop.Application.DTOs.Products.Color;
+using Shop.Application.DTOs.Products.Color;
 using Shop.Application.DTOs.Products.Details;
 using Shop.Application.DTOs.Products.Products;
 using Shop.Application.DTOs.Products.Variant;
@@ -266,12 +266,14 @@ public class ProductService(IUnitOfWork unitOfWork) : IProductService
         var variantsList = await _unitOfWork.Repository<ProductVariant>().GetAllAsync();
         var variants = variantsList.Where(v => v.ProductColorId.HasValue && colorIds.Contains(v.ProductColorId.Value) && v.IsActive);
 
+        var ids = variants.Select(v => v.Id).ToArray();
+        var available = await ReadAvailableByVariantAsync(ids);
         return variants.Select(v => new ProductVariantDto
         {
             Id = v.Id,
             ProductColorId = v.ProductColorId ?? 0,
             Price = v.PriceOverride ?? 0, // یا فیلد قیمت متناسب با ساختار
-            StockQuantity = 0, // اگر از WarehouseInventory می‌آید یا فیلد جداست
+            StockQuantity = available.GetValueOrDefault(v.Id),
             Sku = v.Sku
         });
     }
@@ -337,13 +339,26 @@ public class ProductService(IUnitOfWork unitOfWork) : IProductService
         var variantsList = await _unitOfWork.Repository<ProductVariant>().GetAllAsync();
         var variants = variantsList.Where(v => v.ProductColorId == colorId && v.IsActive);
 
+        var ids = variants.Select(v => v.Id).ToArray();
+        var available = await ReadAvailableByVariantAsync(ids);
         return variants.Select(v => new ProductVariantDto
         {
             Id = v.Id,
             ProductColorId = v.ProductColorId ?? 0,
             Price = v.PriceOverride ?? 0,
-            StockQuantity = 0,
+            StockQuantity = available.GetValueOrDefault(v.Id),
             Sku = v.Sku
         });
+    }
+    private async Task<Dictionary<int, int>> ReadAvailableByVariantAsync(int[] ids)
+    {
+        if (ids.Length == 0) return new();
+        var warehouses = await _unitOfWork.Repository<Warehouse>().GetAsync(w => w.IsActive);
+        var warehouseIds = warehouses.Select(w => w.Id).ToArray();
+        if (warehouseIds.Length == 0) return new();
+        var rows = await _unitOfWork.Repository<WarehouseInventory>().GetAsync(x => x.IsActive &&
+            ids.Contains(x.ProductVariantId) && warehouseIds.Contains(x.WarehouseId));
+        return rows.GroupBy(x => x.ProductVariantId).ToDictionary(g => g.Key,
+            g => (int)Math.Min(int.MaxValue, g.Sum(x => Math.Max(0L, (long)x.Quantity - x.ReservedQuantity))));
     }
 }

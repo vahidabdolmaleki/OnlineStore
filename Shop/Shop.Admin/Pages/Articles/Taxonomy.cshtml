@@ -1,0 +1,60 @@
+@page
+@model Shop.Admin.Pages.Articles.TaxonomyModel
+@using Shop.Admin.Pages.Articles
+@{
+    ViewData["Title"] = Model.Tags ? "برچسب‌های مقاله" : "دسته‌بندی مقاله‌ها";
+}
+<section dir="rtl">
+    <h1 class="h3">@ViewData["Title"]</h1>
+    <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="مدیریت محتوا">
+        <a class="btn btn-outline-secondary" asp-page="Index">مقاله‌ها</a>
+        <a class="btn btn-outline-secondary" asp-page="Taxonomy" asp-route-tags="false">دسته‌بندی‌ها</a>
+        <a class="btn btn-outline-secondary" asp-page="Taxonomy" asp-route-tags="true">برچسب‌ها</a>
+        <a class="btn btn-primary" asp-page="Taxonomy" asp-route-tags="@Model.Tags" asp-route-add="true">افزودن @(Model.Tags ? "برچسب" : "دسته‌بندی")</a>
+    </nav>
+    @if (Model.Notice is not null) { <div class="alert alert-success" role="status">@Model.Notice</div> }
+    @if (Model.Error is not null) { <div class="alert alert-danger" role="alert">@Model.Error</div> }
+    @if (Model.Rows is { } rows)
+    {
+        if (Model.Editing)
+        {
+            <form method="post" asp-page-handler="Save" asp-route-tags="@Model.Tags" asp-route-edit="@Model.EditId" class="border rounded p-3 mb-3">
+                <h2 class="h5">@(Model.EditId.HasValue ? "ویرایش" : "افزودن")</h2>
+                <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+                <div class="row g-3">
+                    <div class="col-md-6"><label asp-for="Input.Title" class="form-label">عنوان</label><input asp-for="Input.Title" class="form-control" required /></div>
+                    <div class="col-md-6"><label asp-for="Input.Slug" class="form-label">نامک</label><input asp-for="Input.Slug" dir="auto" class="form-control" required /><div class="form-text">بخش آخر آدرس؛ هنگام ذخیره فاصله به خط تیره تبدیل می‌شود.</div><span asp-validation-for="Input.Slug" class="text-danger"></span></div>
+                    @if (!Model.Tags)
+                    {
+                        <div class="col-md-6"><label asp-for="Input.ParentId" class="form-label">دستهٔ والد</label><select asp-for="Input.ParentId" class="form-select"><option value="">دستهٔ اصلی</option>@foreach (var row in rows.Where(r => r.Id != Model.EditId)) { <option value="@row.Id">@row.Title</option> }</select></div>
+                        <div class="col-md-6"><label asp-for="Input.SortOrder" class="form-label">ترتیب</label><input asp-for="Input.SortOrder" class="form-control" min="0" /></div>
+                        <div class="col-12"><label asp-for="Input.Description" class="form-label">توضیحات</label><textarea asp-for="Input.Description" class="form-control"></textarea></div>
+                        <div class="col-md-6"><label asp-for="Input.MetaTitle" class="form-label">عنوان سئو</label><input asp-for="Input.MetaTitle" class="form-control" /></div>
+                        <div class="col-md-6"><label asp-for="Input.MetaDescription" class="form-label">توضیح سئو</label><input asp-for="Input.MetaDescription" class="form-control" /></div>
+                    }
+                </div>
+                <div class="mt-3 d-flex gap-2"><button class="btn btn-primary">ذخیره</button><a class="btn btn-outline-secondary" asp-page="Taxonomy" asp-route-tags="@Model.Tags">انصراف</a></div>
+            </form>
+        }
+        if (rows.Count == 0) { <p class="text-muted">هنوز موردی ثبت نشده.</p> }
+        else
+        {
+            var titles = rows.ToDictionary(r => r.Id, r => r.Title);
+            <div class="table-responsive"><table class="table align-middle">
+              <thead><tr><th>عنوان</th><th>نامک</th>@if (!Model.Tags) { <th>والد</th><th>ترتیب</th> }<th>عملیات</th></tr></thead>
+              <tbody>
+              @foreach (var row in rows)
+              {
+                <tr><td>@row.Title</td><td><bdi dir="auto">@row.Slug</bdi></td>
+                  @if (!Model.Tags) { <td>@(row.ParentId is int parent ? titles.GetValueOrDefault(parent, "—") : "—")</td><td>@ArticleDisplay.Digits(row.SortOrder.ToString())</td> }
+                  <td><div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-sm btn-outline-secondary" asp-route-tags="@Model.Tags" asp-route-edit="@row.Id">ویرایش</a>
+                    <form method="post" asp-page-handler="Delete" asp-route-tags="@Model.Tags" asp-route-id="@row.Id" data-confirm="@(Model.Tags ? $"«{row.Title}» حذف شود؟" : $"«{row.Title}» حذف شود؟ این دسته دیگر در فهرست نمایش داده نمی‌شود.")" data-confirm-action="@(Model.Tags ? "حذف شود" : "حذف شود")" data-confirm-danger="true"><button class="btn btn-sm btn-outline-danger">@(Model.Tags ? "حذف‌کردن" : "حذف")</button></form>
+                  </div></td>
+                </tr>
+              }
+              </tbody>
+            </table></div>
+        }
+    }
+</section>

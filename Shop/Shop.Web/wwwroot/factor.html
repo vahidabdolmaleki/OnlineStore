@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="">
+<head>
+    <title>ظروف لند</title>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="shortcut icon" href="assets/image/logo (2).png" type="image/x-icon">
+
+  <style>
+    
+/* =========================================================
+   ZOROOF LAND | LUXURY INVOICE
+   Champagne Gold - Navy - Ivory
+   ========================================================= */
+
+:root {
+    --primary-color: #243247;
+    --gold: #b89555;
+    --gold-light: #e8d8b5;
+    --gold-soft: #f8f3e9;
+    --border-color: #e7e0d3;
+    --table-header-bg: #f5f0e6;
+    --accent-bg: #fbf9f5;
+    --text-color: #344054;
+    --muted-color: #7c8491;
+    --white: #ffffff;
+}
+
+/* General */
+
+body {
+    background: #f1eee8;
+    color: var(--text-color);
+    font-size: 13px;
+    line-height: 1.9;
+    font-family: inherit;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+
+/* Invoice Wrapper */
+
+.invoice-wrapper {
+    position: relative;
+    max-width: 1150px;
+    margin: 45px auto;
+    padding: 40px;
+    background: var(--white);
+    border: 1px solid #e9e1d4;
+    border-radius: 18px;
+    box-shadow:
+        0 20px 60px rgba(36, 50, 71, 0.07),
+        0 3px 12px rgba(36, 50, 71, 0.03);
+    overflow: hidden;
+}
+
+/* Gold Top Line */
+
+.invoice-wrapper::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(
+        90deg,
+        #9d783d,
+        #e8d8b5,
+        #b89555,
+        #f0e2c4
+    );
+}
+
+/* Header */
+
+.invoice-header {
+    margin-bottom: 30px;
+    padding: 10px 0 25px;
+    border-bottom: 1px solid var(--border-color);
+    position: relative;
+}
+
+.invoice-title {
+    font-size: 23px;
+    font-weight: 900;
+    color: var(--primary-color);
+    letter-spacing: -0.8px;
+    position: relative;
+    display: inline-block;
+}
+
+.invoice-title::after {
+    content: "";
+    display: block;
+    width: 55px;
+    height: 3px;
+    background: var(--gold);
+    border-radius: 10px;
+    margin: 12px auto 0;
+}
+
+.meta-label {
+    font-weight: 700;
+    color: var(--muted-color);
+    font-size: 12px;
+}
+
+.meta-value {
+    font-weight: 800;
+    color: var(--primary-color);
+    font-size: 12px;
+}
+
+/* Table */
+
+.table-responsive {
+    border-radius: 12px;
+}
+
+.table-invoice {
+    width: 100%;
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.table-invoice th,
+.table-invoice td {
+    border: 1px solid var(--border-color) !important;
+    padding: 11px 9px;
+    vertical-align: middle;
+    font-size: 12px;
+    color: var(--text-color);
+}
+
+/* Section Headers */
+
+.section-header {
+    background: linear-gradient(
+        135deg,
+        #f5f0e6,
+        #fcfaf5
+    ) !important;
+    color: var(--primary-color) !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    padding: 13px !important;
+    letter-spacing: -0.3px;
+    border-bottom: 2px solid var(--gold) !important;
+}
+
+/* Product Table Header */
+
+.table-invoice thead tr.items-header th {
+    background: #29384d !important;
+    color: #ffffff !important;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    white-space: nowrap;
+    padding: 13px 7px;
+    border-color: #425066 !important;
+}
+
+/* Table Body */
+
+.table-invoice tbody tr {
+    transition: background 0.2s ease;
+}
+
+.table-invoice tbody tr:nth-child(even) {
+    background-color: #fcfbf8;
+}
+
+.table-invoice tbody tr:hover {
+    background-color: #faf6ed;
+}
+
+.table-invoice td.fw-bold {
+    color: #9b773e !important;
+}
+
+/* Info Cards */
+
+.info-card {
+    padding: 8px 5px;
+}
+
+.info-card p {
+    margin-bottom: 9px;
+    color: var(--text-color);
+    font-size: 12px;
+}
+
+.info-card p:last-child {
+    margin-bottom: 0;
+}
+
+.info-card .fw-bold {
+    color: var(--primary-color);
+}
+
+/* Total Row */
+
+.table-invoice tr.bg-light {
+    background: #f5f0e6 !important;
+}
+
+.table-invoice tr.bg-light td {
+    color: var(--primary-color);
+    font-weight: 900;
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+/* Checkboxes */
+
+.checkbox-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-left: 20px;
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+.custom-box {
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid var(--gold);
+    display: inline-block;
+    border-radius: 4px;
+    background: #fff;
+}
+
+/* Signature */
+
+.signature-row {
+    height: 120px;
+}
+
+.signature-box {
+    position: relative;
+    height: 100%;
+    min-height: 95px;
+    padding: 5px;
+}
+
+.signature-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary-color);
+}
+
+/* Footer */
+
+.invoice-footer {
+    padding: 22px 10px 5px;
+    border-top: 1px solid var(--border-color);
+    margin-top: 25px !important;
+}
+
+.invoice-footer h5 {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--primary-color);
+    margin-bottom: 8px;
+}
+
+.invoice-footer h5::first-letter {
+    color: var(--gold);
+}
+
+.invoice-footer p {
+    color: var(--muted-color);
+    font-size: 12px;
+}
+
+/* Print Button */
+
+.action-bar {
+    margin-top: 28px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-print {
+    padding: 12px 30px;
+    font-size: 13px;
+    font-weight: 800;
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    background: linear-gradient(
+        135deg,
+        #26364b,
+        #172437
+    );
+    box-shadow: 0 6px 18px rgba(36, 50, 71, 0.18);
+    transition: all 0.3s ease;
+}
+
+.btn-print:hover {
+    background: linear-gradient(
+        135deg,
+        #b89555,
+        #96723e
+    );
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 9px 20px rgba(184, 149, 85, 0.25);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .invoice-wrapper {
+        margin: 15px 8px;
+        padding: 18px 12px;
+        border-radius: 12px;
+    }
+
+    .invoice-title {
+        font-size: 16px;
+    }
+
+    .invoice-header {
+        row-gap: 15px;
+    }
+
+    .invoice-header p {
+        font-size: 10px;
+    }
+
+    .table-invoice th,
+    .table-invoice td {
+        padding: 8px 6px;
+        font-size: 10px;
+    }
+
+    .section-header {
+        font-size: 12px !important;
+    }
+
+    .info-card p {
+        font-size: 11px;
+    }
+
+    .signature-row {
+        height: 100px;
+    }
+}
+
+/* Print A4 Landscape */
+
+@page {
+    size: A4 landscape;
+    margin: 8mm;
+}
+
+@media print {
+
+    #printPageButton,
+    .action-bar,
+    nav,
+    footer {
+        display: none !important;
+    }
+
+    html,
+    body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #243247 !important;
+        font-size: 10px !important;
+    }
+
+    .invoice-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        background: #fff !important;
+    }
+
+    .invoice-wrapper::before {
+        display: none !important;
+    }
+
+    .invoice-header {
+        margin-bottom: 15px !important;
+        padding-bottom: 12px !important;
+    }
+
+    .invoice-title {
+        font-size: 19px !important;
+    }
+
+    .table-invoice {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        border-radius: 0 !important;
+    }
+
+    .table-invoice th,
+    .table-invoice td {
+        padding: 5px 5px !important;
+        font-size: 9px !important;
+        border: 1px solid #d6cbb8 !important;
+    }
+
+    .section-header {
+        background: #f5f0e6 !important;
+        color: #243247 !important;
+    }
+
+    .table-invoice thead tr.items-header th {
+        background: #29384d !important;
+        color: #fff !important;
+    }
+
+    .table-invoice tbody tr:nth-child(even) {
+        background: #fcfbf8 !important;
+    }
+
+    .table-invoice tr {
+        page-break-inside: avoid !important;
+    }
+
+    .signature-row {
+        height: 90px !important;
+        page-break-inside: avoid !important;
+    }
+
+    .invoice-footer {
+        margin-top: 12px !important;
+        padding-top: 12px !important;
+    }
+
+    .invoice-footer h5 {
+        font-size: 13px !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+
+  </style>
+
+</head>
+
+<body class="bg-light">
+
+
+    <div class="invoice-wrapper">
+
+        <!-- Invoice Header -->
+        <div class="row invoice-header align-items-center">
+            <div class="col-4 text-start">
+                <h2 class="fw-bold mb-1">ظروف لند</h2>
+                <small class="text-muted">زیبایی خانه، هنر انتخاب</small>
+            </div>
+    
+            <div class="col-4 text-center">
+                <h1 class="invoice-title m-0">فاکتور فروش</h1>
+                <small class="text-muted">صورتحساب خرید محصولات</small>
+            </div>
+    
+            <div class="col-4 text-end">
+                <p class="m-0">
+                    <span class="meta-label">شماره سفارش:</span>
+                    <span class="meta-value">۱۴۰۵۰۰۱۲۳</span>
+                </p>
+                <p class="m-0">
+                    <span class="meta-label">تاریخ سفارش:</span>
+                    <span class="meta-value">۱۴۰۵/۰۹/۲۶</span>
+                </p>
+                <p class="m-0">
+                    <span class="meta-label">وضعیت:</span>
+                    <span class="meta-value">پرداخت شده</span>
+                </p>
+            </div>
+        </div>
+    
+        <div class="table-responsive">
+            <table class="table table-invoice">
+    
+                <!-- Seller Information -->
+                <thead>
+                    <tr>
+                        <th class="text-center section-header" colspan="11">
+                            مشخصات فروشگاه
+                        </th>
+                    </tr>
+                </thead>
+    
+                <tbody>
+                    <tr>
+                        <td colspan="11" class="p-3">
+                            <div class="row info-card">
+                                <div class="col-4">
+                                    <p><span class="fw-bold">نام فروشگاه:</span> ظروف لند</p>
+                                    <p><span class="fw-bold">زمینه فعالیت:</span> فروش لوازم آشپزخانه و پذیرایی</p>
+                                </div>
+    
+                                <div class="col-4">
+                                    <p><span class="fw-bold">شماره اقتصادی:</span> —</p>
+                                    <p><span class="fw-bold">کد پستی:</span> —</p>
+                                </div>
+    
+                                <div class="col-4">
+                                    <p><span class="fw-bold">شناسه ملی:</span> —</p>
+                                    <p><span class="fw-bold">تلفن تماس:</span> —</p>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+    
+                <!-- Customer Information -->
+                <thead>
+                    <tr>
+                        <th class="text-center section-header" colspan="11">
+                            مشخصات خریدار
+                        </th>
+                    </tr>
+                </thead>
+    
+                <tbody>
+                    <tr>
+                        <td colspan="11" class="p-3">
+                            <div class="row info-card">
+                                <div class="col-4">
+                                    <p><span class="fw-bold">نام خریدار:</span> امیر رضایی</p>
+                                    <p><span class="fw-bold">آدرس تحویل:</span> تهران، خیابان ارم</p>
+                                </div>
+    
+                                <div class="col-4">
+                                    <p><span class="fw-bold">کد ملی:</span> —</p>
+                                    <p><span class="fw-bold">کد پستی:</span> —</p>
+                                </div>
+    
+                                <div class="col-4">
+                                    <p><span class="fw-bold">شماره تماس:</span> —</p>
+                                    <p><span class="fw-bold">نوع مشتری:</span> شخص حقیقی</p>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+    
+                <!-- Products -->
+                <thead>
+                    <tr>
+                        <th class="text-center section-header" colspan="11">
+                            جزئیات محصولات خریداری‌شده
+                        </th>
+                    </tr>
+    
+                    <tr class="items-header">
+                        <th style="width:4%">ردیف</th>
+                        <th style="width:7%">کد کالا</th>
+                        <th style="width:23%">نام محصول</th>
+                        <th style="width:6%">تعداد</th>
+                        <th style="width:7%">واحد</th>
+                        <th style="width:9%">قیمت واحد (ریال)</th>
+                        <th style="width:10%">قیمت کل (ریال)</th>
+                        <th style="width:8%">تخفیف (ریال)</th>
+                        <th style="width:10%">پس از تخفیف</th>
+                        <th style="width:8%">مالیات و عوارض</th>
+                        <th style="width:8%">مبلغ نهایی</th>
+                    </tr>
+                </thead>
+    
+                <tbody>
+                    <tr class="text-center">
+                        <td>۱</td>
+                        <td>۵۲۰</td>
+                        <td class="text-start fw-semibold">سرویس کاسه و بشقاب پذیرایی</td>
+                        <td>۱</td>
+                        <td>سرویس</td>
+                        <td>۱۵,۰۰۰,۰۰۰</td>
+                        <td>۱۵,۰۰۰,۰۰۰</td>
+                        <td>۱,۰۰۰,۰۰۰</td>
+                        <td>۱۴,۰۰۰,۰۰۰</td>
+                        <td>۰</td>
+                        <td class="fw-bold">۱۴,۰۰۰,۰۰۰</td>
+                    </tr>
+    
+                    <tr class="text-center">
+                        <td>۲</td>
+                        <td>۵۲۱</td>
+                        <td class="text-start fw-semibold">ست ظروف استیل آشپزخانه</td>
+                        <td>۱</td>
+                        <td>ست</td>
+                        <td>۸,۰۰۰,۰۰۰</td>
+                        <td>۸,۰۰۰,۰۰۰</td>
+                        <td>۵۰۰,۰۰۰</td>
+                        <td>۷,۵۰۰,۰۰۰</td>
+                        <td>۰</td>
+                        <td class="fw-bold">۷,۵۰۰,۰۰۰</td>
+                    </tr>
+    
+                    <!-- Summary -->
+                    <tr class="fw-bold bg-light">
+                        <td colspan="5" class="text-end pe-3">جمع کل سفارش:</td>
+                        <td class="text-center">۲۳,۰۰۰,۰۰۰</td>
+                        <td class="text-center">۲۳,۰۰۰,۰۰۰</td>
+                        <td class="text-center">۱,۵۰۰,۰۰۰</td>
+                        <td class="text-center">۲۱,۵۰۰,۰۰۰</td>
+                        <td class="text-center">۰</td>
+                        <td class="text-center text-dark">۲۱,۵۰۰,۰۰۰</td>
+                    </tr>
+    
+                    <!-- Delivery -->
+                    <tr>
+                        <td colspan="5" class="align-top p-3">
+                            <span class="fw-bold">روش پرداخت:</span>
+                            <div class="mt-2">
+                                <span class="checkbox-container">
+                                    <span class="custom-box"></span>
+                                    پرداخت آنلاین
+                                </span>
+                                <span class="checkbox-container">
+                                    <span class="custom-box"></span>
+                                    پرداخت در محل
+                                </span>
+                            </div>
+                        </td>
+    
+                        <td colspan="6" class="align-top p-3">
+                            <span class="fw-bold">توضیحات سفارش:</span>
+                            <p class="mt-2 mb-0">
+                                با تشکر از خرید شما از فروشگاه ظروف لند.
+                                امیدواریم از انتخاب خود لذت ببرید.
+                            </p>
+                        </td>
+                    </tr>
+    
+                    <!-- Signatures -->
+                    <tr class="signature-row">
+                        <td colspan="5" class="text-start align-top p-3">
+                            <div class="signature-box">
+                                <span class="signature-title">مهر و امضای فروشگاه</span>
+                            </div>
+                        </td>
+    
+                        <td colspan="6" class="text-start align-top p-3">
+                            <div class="signature-box">
+                                <span class="signature-title">امضای خریدار</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    
+        <!-- Footer -->
+        <div class="invoice-footer text-center mt-3">
+            <h5 class="fw-bold">ظروف لند؛ زیبایی در انتخاب، کیفیت در زندگی</h5>
+            <p class="text-muted mb-0">
+                از اینکه ظروف لند را برای خرید خود انتخاب کردید سپاسگزاریم.
+            </p>
+        </div>
+    
+        <!-- Print Button -->
+        <div class="action-bar">
+            <button type="button" class="btn btn-dark btn-print"
+                    id="printPageButton" onclick="printInvoice()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                     fill="currentColor" class="bi bi-printer-fill me-2"
+                     viewBox="0 0 16 16">
+                    <path d="M5 1a1 1 0 0 0-1 1v1h8V2a1 1 0 0 0-1-1zm6 8H5a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1"/>
+                    <path d="M0 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2H2a2 2 0 0 1-2-2zm2.5 1a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1"/>
+                </svg>
+                چاپ فاکتور
+            </button>
+        </div>
+    
+    </div>
+    
+
+<script src="assets/js/jquery-3.7.1.min.js"></script>
+<script src="assets/js/bootstrap.bundle.min.js"></script>
+<script>
+    function printInvoice() {
+        window.print();
+    }
+</script>
+
+</body>
+
+
+</html>

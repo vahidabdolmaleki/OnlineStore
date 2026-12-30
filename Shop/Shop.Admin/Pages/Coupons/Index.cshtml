@@ -46,7 +46,7 @@
         @foreach (var row in list.Items)
         {
             <article class="order-line">
-                <div class="d-flex justify-content-between gap-2"><h3 class="h6"><bdi>@row.Code</bdi></h3><span class="badge @(row.IsActive ? "text-bg-success" : "text-bg-secondary")">@(row.IsActive ? "فعال" : "غیرفعال")</span></div>
+                <div class="d-flex justify-content-between gap-2"><h3 class="h6"><bdi>@row.Code</bdi></h3><span class="badge @(row.IsActive ? "text-bg-success" : "text-bg-secondary")">@(row.IsActive ? "فعال" : "حذف")</span></div>
                 @if (!string.IsNullOrWhiteSpace(row.Title)) { <p class="mb-1">@row.Title</p> }
                 <p class="mb-1">تخفیف: <bdi>@row.Value.ToString("#,0.##")</bdi> @(row.Type == 1 ? "درصد" : "ریال")</p>
                 <p class="small text-muted mb-2">از <bdi>@IndexModel.Format(row.StartDateUtc)</bdi> تا <bdi>@IndexModel.Format(row.EndDateUtc)</bdi> · مصرف: @row.UsageCount از @(row.UsageLimit?.ToString() ?? "نامحدود")</p>
@@ -54,7 +54,7 @@
                     <a asp-page="./Index" asp-route-edit="@row.Id" asp-route-number="@Model.Number" class="btn btn-sm btn-outline-primary">ویرایش</a>
                     @if (row.IsActive)
                     {
-                        <form method="post" asp-page-handler="Deactivate" asp-route-id="@row.Id" asp-route-number="@Model.Number" data-confirm="کوپن «@row.Code» غیرفعال می‌شود و دیگر در خرید پذیرفته نمی‌شود. مطمئنید؟" data-confirm-action="بله، غیرفعال کن" data-confirm-danger="true"><button class="btn btn-sm btn-outline-danger" type="submit">حذف (غیرفعال‌سازی)</button></form>
+                        <form method="post" asp-page-handler="Deactivate" asp-route-id="@row.Id" asp-route-number="@Model.Number" data-confirm="کوپن «@row.Code» حذف می‌شود و دیگر در خرید پذیرفته نمی‌شود. مطمئنید؟" data-confirm-action="بله، حذف کن" data-confirm-danger="true"><button class="btn btn-sm btn-outline-danger" type="submit">حذف (حذف‌سازی)</button></form>
                     }
                     else
                     {

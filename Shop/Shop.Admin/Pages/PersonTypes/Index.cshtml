@@ -36,7 +36,7 @@
                 <tr><td>@row.Title</td><td><bdi>@row.Code</bdi></td><td>@(row.Description ?? "—")</td><td>
                     <div class="d-flex gap-2">
                         <a asp-page="./Index" asp-route-edit="@row.Id" class="btn btn-sm btn-outline-primary">ویرایش</a>
-                        <form method="post" asp-page-handler="Delete" asp-route-id="@row.Id" data-confirm="نوع فرد «@row.Title» غیرفعال شود؟" data-confirm-action="بله، حذف کن" data-confirm-danger="true"><button class="btn btn-sm btn-outline-danger" type="submit">حذف</button></form>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@row.Id" data-confirm="نوع فرد «@row.Title» حذف شود؟" data-confirm-action="بله، حذف کن" data-confirm-danger="true"><button class="btn btn-sm btn-outline-danger" type="submit">حذف</button></form>
                     </div>
                 </td></tr>
             }

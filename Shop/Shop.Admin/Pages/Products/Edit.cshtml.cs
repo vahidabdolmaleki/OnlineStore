@@ -294,7 +294,7 @@ public class EditModel(IHttpClientFactory factory) : PageModel
             (Details.ExpireDate.HasValue && Details.ExpireDatePersian is null))
         {
             CanSaveDetails = false;
-            LoadErrors.Add("یکی از تاریخ‌های ذخیره‌شده خارج از محدودهٔ تقویم شمسی است؛ برای جلوگیری از پاک شدن تاریخ، ذخیرهٔ مشخصات غیرفعال شد.");
+            LoadErrors.Add("یکی از تاریخ‌های ذخیره‌شده خارج از محدودهٔ تقویم شمسی است؛ برای جلوگیری از پاک شدن تاریخ، ذخیرهٔ مشخصات حذف شد.");
         }
         else if (!CanSaveDetails) LoadErrors.Add("دریافت مشخصات محصول ممکن نشد.");
         var colors = await ReadAsync<ColorRow[]>(client, $"api/Products/{id}/colors", ct);

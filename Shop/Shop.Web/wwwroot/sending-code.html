@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="FA-IR" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ظروف لند</title>
+
+    <link rel="stylesheet" href="assets/plugin/swiper/swiper-bundle.min.css">
+    <link rel="stylesheet" href="assets/plugin/go-to-top/style.css">
+    <link rel="stylesheet" href="assets/plugin/rasta-contact/style.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="shortcut icon" href="assets/image/logo (2).png" type="image/x-icon">
+
+</head>
+
+<body class="bg-auth">
+
+    <section class="content vh-100">
+        <div class="container-fluid h-100">
+            <div class="auth h-100 d-flex align-items-center">
+                <div class="container-fluid">
+                    <div class="auth-items">
+                        <div class="row justify-content-center">
+                            <div class="col-lg-4">
+                                <div class="auth-form shadow-xl rounded-3  mt-5 bg-white">
+                                    <div
+                                        class="auth-form-title header-logo d-flex align-items-center justify-content-between title-panel mb-4 slider-title-desc-center">
+                                        <h2 class="text-center h4 text-muted title-font">ورود</h2>
+                                        <a href="">
+                                            <img src="assets/image/logo.png" class="auth-logo" alt="">
+                                        </a>
+                                    </div>
+                                    <div class="alert text-center alert-success">
+                                        کد تأیید برای شما پیامک شد. لطفاً کد ارسال‌شده را در کادر زیر وارد کنید تا ورود
+                                        شما به ظروف لند تکمیل شود.
+                                    </div>
+                                    <div id="otp-input">
+                                        <label>
+                                            <input placeholder="_" type="number" step="1" min="0" max="9"
+                                                autocomplete="no" pattern="\d*" />
+                                        </label>
+                                        <label>
+                                            <input placeholder="_" type="number" step="1" min="0" max="9"
+                                                autocomplete="no" pattern="\d*" />
+                                        </label>
+                                        <label>
+                                            <input placeholder="_" type="number" step="1" min="0" max="9"
+                                                autocomplete="no" pattern="\d*" />
+                                        </label>
+                                        <label>
+                                            <input placeholder="_" type="number" step="1" min="0" max="9"
+                                                autocomplete="no" pattern="\d*" />
+                                        </label>
+                                        <label>
+                                            <input placeholder="_" type="number" step="1" min="0" max="9"
+                                                autocomplete="no" pattern="\d*" />
+                                        </label>
+                                        <label>
+                                            <input placeholder="_" type="number" step="1" min="0" max="9"
+                                                autocomplete="no" pattern="\d*" />
+                                        </label>
+                                        <input id="otp-value" placeholder="_" type="hidden" name="otp" />
+                                    </div>
+                                    <!-- Countdown timer html -->
+                                    <div class="countDownContainer">
+                                        <div class="countdown-bar" id="countdownB">
+                                            <div></div>
+                                            <div></div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group mt-4">
+                                        <button type="submit" id="submit"
+                                            class="btn-login w-100 btn text-white rounded-3">
+                                            ورود به ظروف لند
+
+
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="loginTermsDesc lh-lg mt-3">
+                                    با ورود یا ثبت‌نام در ظروف لند، شما
+                                    <a class="underlined main-color-one-color fw-bold" href="/rules/">
+                                        قوانین و شرایط استفاده
+                                    </a>
+                                    از خدمات سایت و
+                                    <a class="underlined main-color-one-color fw-bold" href="/privacy-polices/">
+                                        سیاست حفظ حریم خصوصی
+                                    </a>
+                                    ظروف لند را مطالعه کرده و می‌پذیرید.
+                                </p>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="assets/js/modernizr-3.11.2.min.js"></script>
+    <script src="assets/js/jquery-3.7.1.min.js"></script>
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <!-- otp sms -->
+    <script src="assets/plugin/otp-sms/otp-input.js"></script>
+    <script src="assets/plugin/otp-sms/otp-loader.js"></script>
+
+    <!-- Run Countdown Timer Script -->
+    <script type="text/javascript">
+        $(document).ready(function () {
+            countdown('countdownB', 0, 0, 0, 60);
+        });
+    </script>
+    <!-- End script -->
+
+</body>
+
+</html>

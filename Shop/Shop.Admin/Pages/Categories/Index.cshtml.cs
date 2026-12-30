@@ -57,7 +57,7 @@ public sealed class IndexModel(IHttpClientFactory factory, ILogger<IndexModel> l
     {
         if (await SendAsync(client => client.DeleteAsync($"{Endpoint}/{id}", ct), ct))
         {
-            Success = "دسته‌بندی غیرفعال شد.";
+            Success = "دسته‌بندی حذف شد.";
             return RedirectToPage();
         }
         await LoadAsync(ct);

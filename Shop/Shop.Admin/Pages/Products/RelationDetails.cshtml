@@ -23,7 +23,7 @@
                 <dt class="col-sm-4">نامک (Slug)</dt><dd class="col-sm-8"><bdi>@(row.RelatedProductSlug ?? "—")</bdi></dd>
                 <dt class="col-sm-4">نوع رابطه</dt><dd class="col-sm-8">@EditModel.RelationTypes.GetValueOrDefault(row.RelationType, "نوع ناشناخته")</dd>
                 <dt class="col-sm-4">ترتیب نمایش</dt><dd class="col-sm-8">@row.SortOrder</dd>
-                <dt class="col-sm-4">وضعیت رابطه</dt><dd class="col-sm-8">@(row.IsActive ? "فعال" : "غیرفعال")</dd>
+                <dt class="col-sm-4">وضعیت رابطه</dt><dd class="col-sm-8">@(row.IsActive ? "فعال" : "حذف")</dd>
                 <dt class="col-sm-4">قیمت</dt><dd class="col-sm-8">@row.RelatedProductPrice.ToString("N0") ریال</dd>
                 @if (row.RelatedProductDiscountPrice is > 0)
                 {

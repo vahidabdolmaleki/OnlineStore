@@ -33,11 +33,11 @@ public class ProductReviewsController(
     public async Task<IActionResult> Create(
         [FromBody] CreateProductReviewDto dto)
     {
-        if (!environment.IsDevelopment())
-            return StatusCode(403, new
-            {
-                message = "ثبت نظر تا زمان اتصال احراز هویت غیرفعال است."
-            });
+        //if (!environment.IsDevelopment())
+        //    return StatusCode(403, new
+        //    {
+        //        message = "ثبت نظر تا زمان اتصال احراز هویت حذف است."
+        //    });
 
         var result = await reviewService.CreateAsync(dto);
 
@@ -52,11 +52,9 @@ public class ProductReviewsController(
     [HttpGet("pending")]
     public async Task<IActionResult> GetPending()
     {
-        if (!environment.IsDevelopment())
-            return StatusCode(403, new
-            {
-                message = "مدیریت نظرات تا زمان اتصال دسترسی مدیر غیرفعال است."
-            });
+
+        //if (!environment.IsDevelopment())
+        //    return NotFound();
 
         return Ok(await reviewService.GetPendingAsync());
     }
@@ -66,7 +64,8 @@ public class ProductReviewsController(
     [HttpGet("moderation")]
     public async Task<IActionResult> GetForModeration([FromQuery] Shop.Domain.Enums.ReviewStatus status, [FromQuery] int? productId)
     {
-        if (!environment.IsDevelopment()) return NotFound();
+        //if (!environment.IsDevelopment())
+        //    return NotFound(); 
         if (!Enum.IsDefined(status) || productId is <= 0) return BadRequest();
         return Ok(await reviewService.GetForModerationAsync(status, productId));
     }
@@ -78,11 +77,11 @@ public class ProductReviewsController(
         int id,
         [FromBody] UpdateProductReviewStatusDto dto)
     {
-        if (!environment.IsDevelopment())
-            return StatusCode(403, new
-            {
-                message = "مدیریت نظرات تا زمان اتصال دسترسی مدیر غیرفعال است."
-            });
+        //if (!environment.IsDevelopment())
+        //return StatusCode(403, new
+        //    {
+        //        message = "مدیریت نظرات تا زمان اتصال دسترسی مدیر حذف است."
+        //    });
 
         var result = await reviewService.UpdateStatusAsync(id, dto.Status);
 

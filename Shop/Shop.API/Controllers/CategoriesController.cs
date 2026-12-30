@@ -69,7 +69,7 @@ public class CategoriesController(ICategoryService categoryService) : Controller
     }
 
     /// <summary>حذف منطقی دسته‌بندی</summary>
-    /// <remarks>دسته‌بندی را منطقی غیرفعال می‌کند؛ وابستگی‌های مانع حذف با پاسخ ۴۰۹ گزارش می‌شوند.</remarks>
+    /// <remarks>دسته‌بندی را منطقی حذف می‌کند؛ وابستگی‌های مانع حذف با پاسخ ۴۰۹ گزارش می‌شوند.</remarks>
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -79,6 +79,6 @@ public class CategoriesController(ICategoryService categoryService) : Controller
         if (!result)
             return NotFound(new { message = $"دسته‌بندی با شناسه {id} یافت نشد یا حذف ناموفق بود." });
 
-        return Ok(new { message = "دسته‌بندی با موفقیت غیرفعال (حذف منطقی) شد." });
+        return Ok(new { message = "دسته‌بندی با موفقیت حذف (حذف منطقی) شد." });
     }
 }

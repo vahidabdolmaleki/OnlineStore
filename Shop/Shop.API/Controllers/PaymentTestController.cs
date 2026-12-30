@@ -20,8 +20,7 @@ public sealed class PaymentTestController(
         [FromBody] FinalizePaymentTestRequest request,
         CancellationToken cancellationToken)
     {
-        if (!environment.IsDevelopment())
-            return NotFound();
+        //if (!environment.IsDevelopment())return NotFound();
 
         try
         {

@@ -77,7 +77,7 @@ public sealed class IndexModel(IHttpClientFactory factory, ILogger<IndexModel> l
         var action = active ? "activate" : "deactivate";
         if (await Request<object>(HttpMethod.Patch, $"{Endpoint}/{id}/{action}", null, ct) is not null)
         {
-            Success = active ? "کوپن فعال شد." : "کوپن غیرفعال شد.";
+            Success = active ? "کوپن فعال شد." : "کوپن حذف شد.";
             return RedirectToPage(new { number });
         }
         await Load(number, ct);

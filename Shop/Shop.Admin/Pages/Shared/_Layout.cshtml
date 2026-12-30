@@ -1,98 +1,78 @@
-﻿@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment PeopleEnvironment
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment PeopleEnvironment
+@{
+    var current = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    bool Active(string page) => current.Equals(page, StringComparison.OrdinalIgnoreCase)
+        || (page == "/Orders/Index" && current.StartsWith("/Orders/", StringComparison.OrdinalIgnoreCase))
+        || (page == "/Products/Index" && current.StartsWith("/Products/", StringComparison.OrdinalIgnoreCase) && current != "/Products/BulkPrices")
+        || (page == "/Persons/Index" && current.StartsWith("/Persons/", StringComparison.OrdinalIgnoreCase))
+        || (page == "/Articles/Index" && current.StartsWith("/Articles/", StringComparison.OrdinalIgnoreCase));
+    var groups = new List<(string Title, (string Page, string Label, string Icon)[] Items)>
+    {
+        ("میز کار", new[] { ("/Index", "خانه", "⌂"), ("/Orders/Index", "سفارش‌ها", "▤") }),
+        ("کاتالوگ و فروش", new[] { ("/Products/Index", "محصولات", "◇"), ("/Warehouses/Index", "انبار و موجودی", "▣"), ("/Categories/Index", "دسته‌بندی‌ها", "▦"), ("/Products/BulkPrices", "تغییر گروهی قیمت‌ها", "↕"), ("/Coupons/Index", "کوپن‌ها", "٪") }),
+        ("گزارش‌ها", new[] { ("/Reports/DailyRevenue", "درآمد روزانه کلی", "↗"), ("/Reports/DailyRevenueDetails", "جزئیات درآمد روزانه", "≡") })
+    };
+    if (Shop.Admin.Pages.Persons.IndexModel.IsAvailable(PeopleEnvironment, Context))
+    {
+        groups.Insert(2, ("محتوا", new[] { ("/Articles/Index", "مدیریت مقاله‌ها", "▤") }));
+        groups.Insert(3, ("اطلاعات افراد و نظرات", new[] { ("/Persons/Index", "افراد", "◎"), ("/PersonTypes/Index", "نوع افراد", "▱"), ("/Reviews/Index", "نظرات محصولات", "☆") }));
+    }
+    groups.Add(("راهنما", new[] { ("/Privacy", "حریم خصوصی", "◈") }));
+}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Shop.Admin</title>
-
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
-    
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Shop.Admin.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-surface.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-sidebar.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">Shop.Admin</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">خانه</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">حریم خصوصی</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/Orders/Index">سفارش‌ها</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/Products/Index">محصولات</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/Products/BulkPrices">تغییر گروهی قیمت‌ها</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/Categories/Index">دسته‌بندی‌ها</a>
-                        </li>
-                        @if (Shop.Admin.Pages.Persons.IndexModel.IsAvailable(PeopleEnvironment, Context))
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-page="/Reviews/Index">نظرات محصولات</a></li>
-                            <li class="nav-item dropdown">
-                                <button class="nav-link text-dark dropdown-toggle" type="button" id="peopleMenu" data-bs-toggle="dropdown" aria-expanded="false">اطلاعات افراد</button>
-                                <ul class="dropdown-menu" aria-labelledby="peopleMenu">
-                                    <li><a class="dropdown-item" asp-page="/Persons/Index">افراد</a></li>
-                                    <li><a class="dropdown-item" asp-page="/PersonTypes/Index">نوع افراد</a></li>
-                                </ul>
-                            </li>
-                        }
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/Coupons/Index">کوپن‌ها</a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <button class="nav-link text-dark dropdown-toggle" type="button" id="income-menu" data-bs-toggle="dropdown" aria-expanded="false">درآمد</button>
-                            <ul class="dropdown-menu income-dropdown" aria-labelledby="income-menu" dir="rtl">
-                                <li><a class="dropdown-item" asp-page="/Reports/DailyRevenue">درآمد روزانه کلی</a></li>
-                                <li><a class="dropdown-item" asp-page="/Reports/DailyRevenueDetails">درآمد روزانه با جزئیات</a></li>
-                            </ul>
-                        </li>
-
-                    </ul>
-                </div>
-            </div>
-        </nav>
+<body class="admin-sidebar-body">
+    <header class="admin-mobilebar d-lg-none">
+        <button type="button" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar" aria-controls="adminSidebar"><span aria-hidden="true">☰</span> منو</button>
+        <a asp-page="/Index">مدیریت فروشگاه</a>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Shop.Admin - <a asp-area="" asp-page="/Privacy">حریم خصوصی</a>
+    <aside id="adminSidebar" class="offcanvas-lg offcanvas-start admin-sidebar" tabindex="-1" aria-labelledby="adminSidebarTitle">
+        <div class="offcanvas-body admin-sidebar-content">
+            <div class="admin-sidebar-heading">
+                <a class="admin-sidebar-brand" asp-page="/Index" id="adminSidebarTitle"><span aria-hidden="true">◇</span><strong>مدیریت فروشگاه<small>پنل مدیریت</small></strong></a>
+                <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebar" aria-label="بستن منو"></button>
+            </div>
+            <nav aria-label="منوی اصلی پنل">
+                @foreach (var group in groups)
+                {
+                    var groupActive = System.Array.Exists(group.Items, item => Active(item.Page));
+                    <details class="admin-sidebar-group" open="@groupActive">
+                        <summary><span>@group.Title</span><span class="admin-sidebar-indicator" aria-hidden="true"></span></summary>
+                        <div class="admin-sidebar-submenu">
+                        @foreach (var item in group.Items)
+                        {
+                            var active = Active(item.Page);
+                            <a asp-page="@item.Page" class="admin-sidebar-link @(active ? "is-current" : null)" aria-current="@(active ? (current == item.Page ? "page" : "location") : null)"><span aria-hidden="true">@item.Icon</span>@item.Label</a>
+                        }
+                        </div>
+                    </details>
+                }
+            </nav>
         </div>
-    </footer>
-
+    </aside>
+    <div class="admin-workspace">
+        <main class="container-fluid admin-workspace-main" id="main-content">@RenderBody()</main>
+        <footer class="admin-workspace-footer"><a asp-page="/Privacy">حریم خصوصی</a><span>مدیریت فروشگاه</span></footer>
+    </div>
     <partial name="_ConfirmDialog" />
     <partial name="_SuccessToast" />
-
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/admin-feedback.js" asp-append-version="true"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
     <script src="~/js/admin-persian-digits.js" asp-append-version="true"></script>
-    
 </body>
 </html>
-

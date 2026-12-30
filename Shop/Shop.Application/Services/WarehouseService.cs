@@ -65,7 +65,7 @@ public class WarehouseService(IUnitOfWork unitOfWork)
         {
             return (
                 false,
-                "آدرس انتخاب‌شده یافت نشد یا غیرفعال است.",
+                "آدرس انتخاب‌شده یافت نشد یا حذف است.",
                 null);
         }
 
@@ -126,7 +126,7 @@ public class WarehouseService(IUnitOfWork unitOfWork)
         {
             return (
                 false,
-                "آدرس انتخاب‌شده یافت نشد یا غیرفعال است.");
+                "آدرس انتخاب‌شده یافت نشد یا حذف است.");
         }
 
         warehouse.Title = title;

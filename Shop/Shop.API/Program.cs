@@ -4,6 +4,7 @@ using Shop.Application.Interfaces;
 using Shop.Application.Services;
 using Shop.Domain.Interfaces;
 using Shop.Persistence.Context;
+using Shop.Persistence.Repositories;
 using Shop.Persistence.UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -36,6 +37,9 @@ builder.Services.AddScoped<IPaymentFinalizer, PaymentFinalizer>();
 builder.Services.AddScoped<IWarehouseService, WarehouseService>();
 builder.Services.AddScoped<IWarehouseStockService, WarehouseStockService>();
 builder.Services.AddScoped<ICouponService, CouponService>();
+builder.Services.AddScoped<IArticleStore, ArticleStore>();
+builder.Services.AddScoped<IArticleService, ArticleService>();
+
 
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

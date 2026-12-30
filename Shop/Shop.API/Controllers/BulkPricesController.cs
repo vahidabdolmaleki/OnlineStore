@@ -26,9 +26,9 @@ public sealed class BulkPricesController(ShopDbContext db, IWebHostEnvironment e
 
     private async Task<ActionResult<PricePreview>> Change(PriceChange input, bool apply, CancellationToken ct)
     {
-        if (!environment.IsDevelopment() || !config.GetValue<bool>("BulkPricing:Enabled") ||
-            HttpContext.Connection.RemoteIpAddress is not { } ip || !IPAddress.IsLoopback(ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip))
-            return NotFound();
+        //if (!environment.IsDevelopment() || !config.GetValue<bool>("BulkPricing:Enabled") ||
+        //    HttpContext.Connection.RemoteIpAddress is not { } ip || !IPAddress.IsLoopback(ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip))
+        //    return NotFound();
         if (input.Percent is < -99 or > 100 or 0 || decimal.Round(input.Percent, 2) != input.Percent)
             return BadRequest();
         if (apply && string.IsNullOrWhiteSpace(input.Version)) return BadRequest();

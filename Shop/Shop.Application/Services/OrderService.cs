@@ -198,7 +198,7 @@ public class OrderService(IUnitOfWork uow, IPaymentFinalizer paymentFinalizer) :
         foreach (var item in basketItems)
         {
             if (!productsById.TryGetValue(item.ProductId, out var product))
-                throw new InvalidOperationException($"محصول با شناسه {item.ProductId} پیدا نشد یا غیرفعال شده است.");
+                throw new InvalidOperationException($"محصول با شناسه {item.ProductId} پیدا نشد یا حذف شده است.");
 
             if (!variantsById.TryGetValue(item.ProductVariantId, out var variant) || variant.ProductId != product.Id)
                 throw new InvalidOperationException($"تنوع انتخاب‌شده برای محصول «{product.Name}» معتبر نیست.");

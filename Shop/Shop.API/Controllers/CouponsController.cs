@@ -15,7 +15,7 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
 {
     /// <summary>ایجاد کوپن تخفیف</summary>
     /// <remarks>
-    /// کد کوپن باید یکتا باشد؛ کد یک کوپن غیرفعال هم قابل ثبت دوباره نیست.
+    /// کد کوپن باید یکتا باشد؛ کد یک کوپن حذف هم قابل ثبت دوباره نیست.
     /// مبالغ ورودی به ریال هستند.
     /// </remarks>
     /// <param name="dto">مشخصات کوپن جدید، شامل کد، نوع، مقدار و شرایط استفاده.</param>
@@ -32,8 +32,7 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateCouponDto dto)
     {
-        if (!environment.IsDevelopment())
-            return NotFound();
+        //if (!environment.IsDevelopment())return NotFound();
 
         try
         {
@@ -59,7 +58,7 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     /// <param name="pageNumber">شماره صفحه از ۱ شروع می‌شود؛ پیش‌فرض ۱ است.</param>
     /// <param name="pageSize">تعداد آیتم در هر صفحه، بین ۱ تا ۱۰۰؛ پیش‌فرض ۲۰ است.</param>
     /// <param name="isActive">
-    /// true برای کوپن‌های فعال، false برای غیرفعال‌ها؛ در صورت ارسال‌نکردن، هر دو نمایش داده می‌شوند.
+    /// true برای کوپن‌های فعال، false برای حذف‌ها؛ در صورت ارسال‌نکردن، هر دو نمایش داده می‌شوند.
     /// این فیلتر فقط وضعیت فعال‌بودن را بررسی می‌کند، نه اعتبار زمانی یا سهمیه.
     /// </param>
     /// <response code="200">فهرست کوپن‌ها و اطلاعات صفحه‌بندی: items، totalCount، pageNumber و pageSize.</response>
@@ -73,9 +72,8 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     [HttpGet]
     public async Task<IActionResult> GetList(CancellationToken cancellationToken, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20, [FromQuery] bool? isActive = null)
     {
-        if (!environment.IsDevelopment())
-            return NotFound();
 
+        //if (!environment.IsDevelopment())return NotFound();
         if (pageNumber < 1 || pageSize is < 1 or > 100)
         {
             return BadRequest(new
@@ -117,7 +115,7 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
         });
     }
     /// <summary>دریافت جزئیات یک کوپن</summary>
-    /// <remarks>کوپن غیرفعال هم قابل مشاهده است؛ این مسیر برای نمایش جزئیات و پرکردن فرم ویرایش کاربرد دارد.</remarks>
+    /// <remarks>کوپن حذف هم قابل مشاهده است؛ این مسیر برای نمایش جزئیات و پرکردن فرم ویرایش کاربرد دارد.</remarks>
     /// <param name="id">شناسه عددی کوپن، نه کد تخفیف.</param>
     /// <response code="200">جزئیات کوپن، شامل شرایط استفاده، تعداد مصرف و وضعیت فعال‌بودن.</response>
     /// <response code="400">شناسه کوپن باید مثبت باشد.</response>
@@ -130,8 +128,7 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
-        if (!environment.IsDevelopment())
-            return NotFound();
+        //if (!environment.IsDevelopment())return NotFound();
 
         if (id <= 0)
             return BadRequest(new { message = "شناسه کوپن نامعتبر است." });
@@ -159,25 +156,24 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
             coupon.IsActive
         });
     }
-    /// <summary>غیرفعال‌سازی کوپن بدون حذف آن</summary>
+    /// <summary>حذف‌سازی کوپن بدون حذف آن</summary>
     /// <remarks>
     /// درخواست بدنه ندارد. کوپن حذف نمی‌شود و کد آن برای ثبت مجدد آزاد نمی‌شود.
-    /// کوپن غیرفعال در Checkout پذیرفته نمی‌شود.
+    /// کوپن حذف در Checkout پذیرفته نمی‌شود.
     /// </remarks>
     /// <param name="id">شناسه عددی کوپن، نه کد تخفیف.</param>
-    /// <response code="204">کوپن غیرفعال است؛ پاسخ بدنه ندارد.</response>
+    /// <response code="204">کوپن حذف است؛ پاسخ بدنه ندارد.</response>
     /// <response code="400">شناسه کوپن باید مثبت باشد.</response>
     /// <response code="404">کوپن یافت نشد یا عملیات خارج از محیط Development فراخوانی شد.</response>
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    /// <summary>غیرفعال‌سازی کوپن</summary>
-    /// <remarks>کوپن را بدون حذف رکورد غیرفعال می‌کند؛ پاسخ موفق ۲۰۴ است.</remarks>
+    /// <summary>حذف‌سازی کوپن</summary>
+    /// <remarks>کوپن را بدون حذف رکورد حذف می‌کند؛ پاسخ موفق ۲۰۴ است.</remarks>
     [HttpPatch("{id:int}/deactivate")]
     public async Task<IActionResult> Deactivate(int id)
     {
-        if (!environment.IsDevelopment())
-            return NotFound();
+        //if (!environment.IsDevelopment())return NotFound();
 
         if (id <= 0)
             return BadRequest(new { message = "شناسه کوپن نامعتبر است." });
@@ -206,8 +202,7 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     [HttpPatch("{id:int}/activate")]
     public async Task<IActionResult> Activate(int id)
     {
-        if (!environment.IsDevelopment())
-            return NotFound();
+        //if (!environment.IsDevelopment())return NotFound();
 
         if (id <= 0)
             return BadRequest(new { message = "شناسه کوپن نامعتبر است." });
@@ -220,7 +215,7 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     /// <summary>ویرایش عنوان، بازه اعتبار و سقف‌های مصرف کوپن</summary>
     /// <remarks>
     /// کد، نوع، مقدار تخفیف، تعداد استفاده‌ها و وضعیت فعال‌بودن تغییر نمی‌کنند.
-    /// برای فعال یا غیرفعال‌کردن کوپن، از مسیرهای جداگانه استفاده کنید.
+    /// برای فعال یا حذف‌کردن کوپن، از مسیرهای جداگانه استفاده کنید.
     /// </remarks>
     /// <param name="id">شناسه عددی کوپن، نه کد تخفیف.</param>
     /// <param name="dto">عنوان، بازه اعتبار و سقف‌های مصرف جدید.</param>
@@ -238,8 +233,8 @@ public sealed class CouponsController(ICouponService couponService, IWebHostEnvi
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateCouponDto dto, CancellationToken cancellationToken)
     {
-        if (!environment.IsDevelopment())
-            return NotFound();
+        //if (!environment.IsDevelopment())return NotFound();
+        
 
         try
         {

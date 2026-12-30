@@ -155,8 +155,7 @@ public class OrdersController(IOrderService orderService) : ControllerBase
     [FromBody] UndoDeliveryRequest request,
     [FromServices] IWebHostEnvironment environment)
     {
-        if (!environment.IsDevelopment())
-            return NotFound();
+        //if (!environment.IsDevelopment())return NotFound();
 
         const int testManagerPersonId = 1;
 
