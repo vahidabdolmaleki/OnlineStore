@@ -1,0 +1,28 @@
+.disposable-groups-card {
+  display: flex;
+  flex-direction: column;
+  padding: .9rem;
+  border: 1px solid #e8e9ee;
+  border-radius: .75rem;
+}
+.disposable-groups-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+  margin-block-end: .75rem;
+}
+.disposable-groups-tile {
+  display: grid;
+  place-items: center;
+  min-block-size: 3.4rem;
+  padding: .5rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: .85rem;
+  background: #f6f7f9;
+  border: 1px solid #e8e9ee;
+  border-radius: .55rem;
+}
+.disposable-groups-tile:hover { background: #fff7de; }
+.disposable-groups-more { align-self: center; margin-block-start: auto; padding-block: .3rem; }
+.disposable-groups a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

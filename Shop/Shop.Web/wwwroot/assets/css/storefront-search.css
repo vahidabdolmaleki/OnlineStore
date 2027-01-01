@@ -1,0 +1,7 @@
+.store-search-inline{display:flex;gap:.5rem;align-items:center;max-width:34rem;margin:.65rem auto;padding-inline:.75rem}
+.store-search-inline input{min-width:0;flex:1;border:1px solid #777;border-radius:.65rem;padding:.55rem .7rem;background:white;color:#202028}
+.store-search-inline button,.store-search-retry{border:1px solid #373587;background:#373587;color:#fff;border-radius:.65rem;padding:.55rem .75rem;white-space:nowrap}
+.store-search-page{padding-block:1.5rem 5rem}
+.store-search-page .store-search-inline{margin-inline:0;padding-inline:0}
+.store-search-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
+.store-search-card{background:#fff;border:1px solid #ddd;border-radius:.75rem;padding:1rem;overflow-wrap:anywhere}

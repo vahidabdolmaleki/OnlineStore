@@ -1,5 +1,17 @@
 (() => {
  const key = 'zorofland-cart-v1';
+ const stylesheet = document.createElement('link');
+ stylesheet.rel = 'stylesheet'; stylesheet.href = 'assets/css/storefront-cart-polish.css'; document.head.append(stylesheet);
+ const productRequests = new Map();
+ function cartProduct(id) {
+   if (!productRequests.has(id)) productRequests.set(id, get(id).catch(error => { productRequests.delete(id); throw error; }));
+   return productRequests.get(id);
+ }
+ function metadata(parent, label, value, className) {
+   const field = el('span', '', className || 'cart-field');
+   const text = el('bdi', value); field.append(el('strong', label + ': '), text); parent.append(field);
+   return text;
+ }
  const num = new Intl.NumberFormat('fa-IR');
  const money = n => `${num.format(n)} ریال`;
  const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ''; if (cls) e.className = cls; return e; };
@@ -39,14 +51,32 @@
    for (const target of document.querySelectorAll('[data-store-cart]')) {
      target.replaceChildren();
      if (!rows.length) { target.append(el('p', 'سبد خرید خالی است.')); continue; }
-     rows.forEach((r, i) => {
-       const row = el('div', '', 'border rounded p-3 mb-2');
-       row.append(link(r.name, url(r.id)), el('p', `${r.option ? `${r.option} · ` : ''}تعداد: ${num.format(r.qty)} · ${money(r.qty*r.price)}`, 'my-2'));
-       const remove = el('button', 'حذف از سبد', 'btn btn-outline-danger btn-sm'); remove.type = 'button';
+     rows.forEach(r => {
+       const row = el('div', '', 'cart-item-polished');
+       const thumb = el('div', '', 'cart-thumb'); thumb.append(el('span', 'در حال دریافت تصویر…'));
+       const info = el('div', '', 'cart-info'); const title = link(r.name, url(r.id)); title.className = 'cart-product-name';
+       const fields = el('div', '', 'cart-fields');
+       const legacy = typeof r.option === 'string' ? r.option.split(' — ') : [];
+       const color = metadata(fields, 'رنگ', r.color || (legacy.length > 1 ? legacy[0] : '—'));
+       const model = metadata(fields, 'مدل', r.model || (legacy.length > 1 ? legacy.slice(1).join(' — ') : legacy[0]) || '—');
+       metadata(fields, 'تعداد', num.format(r.qty), 'cart-field cart-quantity');
+       metadata(fields, 'مبلغ', money(r.qty*r.price), 'cart-field cart-price');
+       info.append(title, fields); row.append(thumb, info);
+       cartProduct(r.id).then(({images, imageBase, colors, variants, product}) => {
+         if (!row.isConnected) return;
+         const variant = Array.isArray(variants) && variants.find(x => x.id === r.variant);
+         color.textContent = (Array.isArray(colors) && colors.find(x => x.id === variant?.productColorId)?.colorName) || color.textContent;
+         model.textContent = variant?.sku || (r.variant == null && product?.sku) || model.textContent;
+         const photos = [...(Array.isArray(images) ? images : [])].filter(x => x?.url).sort((a,b) =>
+           Number(r.variant != null && b.productVariantId === r.variant) - Number(r.variant != null && a.productVariantId === r.variant) ||
+           Number(!b.productVariantId) - Number(!a.productVariantId) || Number(b.isMain) - Number(a.isMain) || (a.sortOrder || 0)-(b.sortOrder || 0));
+         thumb.replaceChildren(image(photos[0], imageBase, r.name));
+       }).catch(() => { if (row.isConnected) thumb.replaceChildren(el('span', 'بدون تصویر')); });
+       const remove = el('button', 'حذف از سبد', 'btn btn-outline-danger btn-sm cart-remove'); remove.type = 'button';
        remove.onclick = () => { if (confirm('این مورد از سبد خرید حذف شود؟')) { try { save(read().filter(x => x.id !== r.id || x.variant !== r.variant)); } catch { alert('ذخیرهٔ سبد ممکن نشد.'); } } };
-       row.append(remove); target.append(row);
+       info.append(remove); target.append(row);
      });
-     target.append(el('p', `جمع سبد: ${money(rows.reduce((n,r) => n+r.qty*r.price,0))}`, 'fw-bold mt-3'));
+     target.append(el('p', `جمع سبد: ${money(rows.reduce((n,r) => n+r.qty*r.price,0))}`, 'cart-grand-total'));
    }
    for (const count of document.querySelectorAll('[data-store-count]')) count.textContent = num.format(rows.reduce((n,r)=>n+r.qty,0));
  }

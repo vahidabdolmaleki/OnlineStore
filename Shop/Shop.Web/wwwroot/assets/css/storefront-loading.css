@@ -1,0 +1,16 @@
+.storefront-loading::before {
+  content: "";
+  display: inline-block;
+  width: .9em;
+  height: .9em;
+  margin-inline-end: .5em;
+  vertical-align: -.1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: storefront-spin .75s linear infinite;
+}
+@keyframes storefront-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .storefront-loading::before { animation: none; }
+}

@@ -1,0 +1,5 @@
+@media (min-width:1200px) {
+  .home-offer { position:absolute; inset:0 calc(var(--bs-gutter-x, 1.5rem) * .5); overflow:auto; display:flex; flex-direction:column; }
+  .home-offer #offer-nav:not([hidden]) { margin-top:auto !important; padding-top:.5rem; }
+}
+.category-directory-card { min-height:5.5rem; }

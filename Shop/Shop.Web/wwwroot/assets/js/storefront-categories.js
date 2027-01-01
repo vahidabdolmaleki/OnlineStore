@@ -2,7 +2,7 @@
     const desktop = document.querySelector('#mega-menu-fire .custom-mega-categories');
     const panels = document.querySelector('#mega-menu-fire .custom-mega-main');
     const mobile = document.querySelector('#responsiveMenu .rm-item-menu');
-    if (!desktop || !panels || !mobile) return;
+    if (!desktop || !panels) return;
 
     function el(tag, classes, text) {
         const node = document.createElement(tag);
@@ -91,8 +91,11 @@
         desktop.replaceChildren(...desktopNodes);
         panels.replaceChildren(...panelNodes);
         // Keep the home link and the separate shopping guide menu.
-        const staticMobile = Array.from(mobile.children);
-        mobile.replaceChildren(staticMobile[0], ...mobileNodes, staticMobile.at(-1));
+        if (mobile) {
+            const staticMobile = Array.from(mobile.children);
+            if (staticMobile.length >= 2) mobile.replaceChildren(staticMobile[0], ...mobileNodes, ...staticMobile.slice(1));
+            else mobile.append(...mobileNodes);
+        }
     }
     // Leave category slots empty if the API cannot return data.
     document.addEventListener('DOMContentLoaded', () => init().catch(() => {}));

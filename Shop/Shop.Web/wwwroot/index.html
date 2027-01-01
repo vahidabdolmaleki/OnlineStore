@@ -14,7 +14,12 @@
 <link href="assets/css/responsive.css" rel="stylesheet"/>
 <link href="assets/image/logo (2).png" rel="shortcut icon" type="image/x-icon"/>
 <style>section.feature a.feature-item {width:100%; min-height:9rem; box-sizing:border-box; color:inherit;} section.feature a.feature-item.active {color:#fff;} section.feature a.feature-item:focus-visible {outline:3px solid #393990; outline-offset:2px;}</style>
-</head>
+<link href="assets/css/storefront-directory.css" rel="stylesheet"/>
+<link href="assets/css/storefront-loading.css?v=1" rel="stylesheet"/>
+<link href="assets/css/storefront-disposable-groups.css" rel="stylesheet"/>
+<link href="assets/css/storefront-fresh.css" rel="stylesheet"/>
+<link href="assets/css/storefront-guides.css" rel="stylesheet"/>
+<link href="assets/css/storefront-articles.css" rel="stylesheet"/><script defer="" src="assets/js/storefront-articles.js"></script><link href="assets/css/storefront-shell.css?v=2" rel="stylesheet"/><script defer="" src="assets/js/storefront-categories.js?v=3"></script><script defer="" src="assets/js/storefront-shell.js?v=2"></script><link rel="stylesheet" href="/assets/css/storefront-search.css?v=1"></head>
 <body>
 <!--============ start header ==============-->
 <header class="header">
@@ -39,12 +44,12 @@
 </a>
 <div class="header-bottom-form mb-4 w-100">
 <div class="search-form">
-<form action="">
+<form action="/search.html" method="get" role="search">
 <div class="search-filed">
 <label class="d-block">
-<input class="form-control search-input" placeholder="جستجوی محصولات ..." type="text"/>
+<input class="form-control search-input" placeholder="جستجوی محصولات ..." type="search" name="q" required maxlength="120" aria-label="جست‌وجوی محصولات">
 </label>
-<button class="btn search-btn main-color-two-bg rounded-pill" type="submit"><i class="bi bi-search"></i></button>
+<button class="btn search-btn main-color-two-bg rounded-pill" type="submit" aria-label="جست‌وجو"><i class="bi bi-search"></i></button>
 </div>
 </form>
 </div>
@@ -70,11 +75,9 @@
 <a class="nav-link" href="">جزئیات محصول</a>
 </li>
 <li class="nav-item">
-<a class="nav-link" href="">جستجوی محصولات</a>
+<a class="nav-link" href="/search.html">جستجوی محصولات</a>
 </li>
-<li class="nav-item">
-<a class="nav-link" href="">مقایسه محصولات</a>
-</li>
+
 <li class="nav-item">
 <a class="nav-link" href="">سبد خرید من</a>
 </li>
@@ -82,7 +85,7 @@
 <a class="nav-link" href="">تکمیل سفارش و پرداخت</a>
 </li>
 <li class="nav-item">
-<a class="nav-link" href="">محصولات مورد علاقه</a>
+<a class="nav-link" data-open-favorites="" href="#store-favorites">محصولات مورد علاقه</a>
 </li>
 <li class="nav-item">
 <a class="nav-link" href="">وبلاگ و مجله ظروف لند</a>
@@ -91,7 +94,7 @@
 <a class="nav-link" href="">مطالب و راهنمای خرید</a>
 </li>
 <li class="nav-item">
-<a class="nav-link" href="login.html">ورود به حساب کاربری</a>
+<span aria-disabled="true" aria-label="ورود و ثبت‌نام هنوز فعال نیست" class="nav-link store-account-unavailable" role="link" title="ورود و ثبت‌نام هنوز فعال نیست"><i aria-hidden="true" class="bi bi-person"></i> ورود / ثبت‌نام <small>به‌زودی</small></span>
 </li>
 <li class="nav-item">
 <a class="nav-link" href="">ثبت‌نام در ظروف لند</a>
@@ -127,12 +130,12 @@
 </div>
 <div class="col-lg-5 col-xl-5 order-lg-3 order-3 d-lg-block d-none">
 <div class="search-form">
-<form action="">
+<form action="/search.html" method="get" role="search">
 <div class="search-filed">
 <label class="d-block">
-<input class="form-control search-input" placeholder="جستجوی محصولات ..." type="text"/>
+<input class="form-control search-input" placeholder="جستجوی محصولات ..." type="search" name="q" required maxlength="120" aria-label="جست‌وجوی محصولات">
 </label>
-<button class="btn search-btn main-color-two-bg rounded-circle" type="submit"><i class="bi bi-search"></i></button>
+<button class="btn search-btn main-color-two-bg rounded-circle" type="submit" aria-label="جست‌وجو"><i class="bi bi-search"></i></button>
 </div>
 </form>
 </div>
@@ -151,10 +154,7 @@
 <div class="d-flex align-items-center d-xl-none justify-content-end">
 <div class="d-flex align-items-center justify-content-between top-header-call">
 <div class="auth-link">
-<a aria-label="ورود یا ثبت‌نام" class="auth-btn" href="login.html">
-<i class="bi bi-person"></i>
-<span class="fw-bold d-sm-inline-block d-none">ورود / عضویت</span>
-</a>
+<span aria-disabled="true" aria-label="ورود و ثبت‌نام هنوز فعال نیست" class="auth-btn store-account-unavailable" role="link" title="ورود و ثبت‌نام هنوز فعال نیست"><i aria-hidden="true" class="bi bi-person"></i> ورود / ثبت‌نام <small>به‌زودی</small></span>
 </div>
 <div class="cart-button ms-3">
 <a aria-controls="offcanvasCart" class="d-flex align-items-center h-100" data-bs-toggle="offcanvas" href="#offcanvasCart" role="button">
@@ -173,61 +173,7 @@
 </header>
 <!--============ end header ==============-->
 <!--============ start mega menu ==============-->
-<div class="mega-menu menu mega-menu-top pt-1 d-lg-block d-none">
-<div class="container-fluid">
-<div class="top-menu-parent py-3">
-<div class="row align-items-center">
-<!-- mega menu -->
-<div class="col-xl-6 header-mega-pos z-3 order-xl-4 d-xl-block d-none col-4">
-<div class="d-flex align-items-center justify-content-start">
-<div class="top-menu-menu">
-<ul class="navbar-nav align-items-center">
-<li class="position-relative m-0"></li>
-<li class="nav-item main-menu-head custom-mega-menu" id="mega-menu-fire">
-<a class="btn text-white btn-xl custom-mega-trigger rounded-4 font-16 main-color-one-bg" href="">
-<i class="bi bi-grid"></i>
-                                            دسته‌بندی محصولات
-                                        </a>
-<div class="custom-mega-content" id="mega-menu-fire-target">
-<div class="custom-mega-grid">
-<div class="custom-mega-sidebar">
-<ul class="custom-mega-categories">
-</ul>
-</div>
-<div class="custom-mega-main">
-</div>
-</div>
-</div>
-</li>
-
-
-</ul>
-</div>
-</div>
-</div>
-<div class="col-xl-6 header-search-pos d-xl-block d-none z-3 order-xl-5 col-4">
-<div class="d-flex align-items-center justify-content-end">
-<div class="d-flex align-items-center justify-content-between top-header-call d-xl-flex d-none">
-<div class="auth-link">
-<a aria-label="ورود یا ثبت‌نام" href="login.html">
-<i class="bi bi-person"></i>
-<span class="fw-bold">ورود / ثبت‌نام</span>
-</a>
-</div>
-<div class="cart-button ms-3">
-<a aria-controls="offcanvasCart" class="d-flex align-items-center h-100" data-bs-toggle="offcanvas" href="#offcanvasCart" role="button">
-<i class="bi bi-cart w-40-px h-40-px lh-40-px main-color-one-bg no-hover d-inline-block rounded-start text-center"></i>
-<span class="d-block main-color-two-bg h-40-px lh-40-px px-2 no-hover rounded-end">خریدی
-                                            لذت‌بخش، خانه‌ای زیباتر</span>
-</a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
+<nav aria-label="ناوبری اصلی فروشگاه" class="store-shell" dir="rtl"><div class="container-fluid store-shell-row"><a aria-current="page" class="store-home" href="/"><i aria-hidden="true" class="bi bi-house-door"></i> خانه</a><details class="store-categories" id="mega-menu-fire"><summary class="store-category-trigger"><i aria-hidden="true" class="bi bi-grid"></i> دسته‌بندی محصولات</summary><div class="custom-mega-content store-category-popup" id="mega-menu-fire-target"><div class="custom-mega-grid"><aside class="custom-mega-sidebar"><ul class="custom-mega-categories"></ul></aside><div class="custom-mega-main"></div></div><a class="store-all-categories" href="categories.html">همهٔ دسته‌بندی‌ها</a></div></details><div class="store-shell-actions"><a class="store-nav-favorites" href="#store-favorites" data-open-favorites=""><i aria-hidden="true" class="bi bi-heart"></i> علاقه‌مندی‌ها</a><span aria-disabled="true" aria-label="ورود و ثبت‌نام هنوز فعال نیست" class="store-account-unavailable" role="link" title="ورود و ثبت‌نام هنوز فعال نیست"><i aria-hidden="true" class="bi bi-person"></i> ورود / ثبت‌نام <small>به‌زودی</small></span><a aria-controls="offcanvasCart" class="store-nav-cart" data-bs-target="#offcanvasCart" data-bs-toggle="offcanvas" href="cart.html"><i aria-hidden="true" class="bi bi-cart"></i> سبد خرید</a></div></div></nav>
 <!--============ end mega menu ==============-->
 <!--============ start main slider ==============-->
 <section class="main-slider">
@@ -259,8 +205,8 @@
 </div>
 </div>
 </div>
-<div class="col-xl-3">
-<aside aria-labelledby="offer-title" class="border-ui rounded-3 p-3 bg-white"><h2 class="font-18 mb-3" id="offer-title">پیشنهادهای تخفیف‌دار</h2><p id="offer-message" role="status">در حال دریافت پیشنهادها…</p><div id="offer-card"></div><div class="mt-3 text-center" hidden="" id="offer-nav"><button class="btn btn-outline-secondary btn-sm" id="offer-prev" type="button">قبلی</button> <button class="btn btn-outline-secondary btn-sm" id="offer-next" type="button">بعدی</button></div></aside>
+<div class="col-xl-3 position-relative">
+<aside aria-labelledby="offer-title" class="home-offer border-ui rounded-3 p-3 bg-white"><h2 class="font-18 mb-3" id="offer-title">پیشنهادهای تخفیف‌دار</h2><p id="offer-message" role="status">در حال دریافت پیشنهادها…</p><div id="offer-card"></div><div class="mt-3 text-center" hidden="" id="offer-nav"><button class="btn btn-outline-secondary btn-sm" id="offer-prev" type="button">قبلی</button> <button class="btn btn-outline-secondary btn-sm" id="offer-next" type="button">بعدی</button></div></aside>
 </div>
 </div>
 </div>
@@ -343,11 +289,14 @@
 </div>
 <div class="col-sm-4">
 <div class="section-title-link text-sm-end text-start">
-<a class="btn main-color-two-bg border-0" href=""> مشاهده همه</a>
+<a class="btn main-color-two-bg border-0" href="categories.html">مشاهده همه</a>
 </div>
 </div>
 </div>
 </div>
+<p data-category-status="" role="status">در حال دریافت دسته‌بندی‌ها…</p>
+<div class="row gy-4" data-category-grid="" data-limit="8"></div>
+<template>
 <div class="row gy-4">
 <div class="col-lg-3 col-sm-6">
 <a href="">
@@ -454,613 +403,30 @@
 </a>
 </div>
 </div>
+</template>
 </div>
 </section>
 <!--============ end category slider  ==============-->
-<!--============ start amazing slider ==============-->
-<section class="offers">
+<section aria-labelledby="featured-title" class="offers" dir="rtl" id="featured-products">
 <div class="container-fluid">
-<div class="offer">
-<div class="row">
-<div class="col-lg-8 col-xxl-9">
-<div class="swiper" id="offerItem">
-<div class="swiper-wrapper">
-<div class="swiper-slide">
-<div class="offer-item">
-<div class="row">
-<div class="col-md-6">
-<div class="offer-discount">
-<span>٪48 تخفیف</span>
-</div>
-<div class="offer-img">
-<img alt="" class="img-fluid" src="assets/image/product/cookware-sets-23-1024x658.jpg.webp"/>
-<div class="countdown" data-date="2028-01-01" data-time="18:30">
-</div>
-</div>
-</div>
-<div class="col-md-6">
-<div class="offer-content">
-<div class="offer-title d-md-inline-block d-none">
-<h4>پیشنهاد شگفت‌انگیز <span>ظروف لند</span></h4>
-</div>
-<div class="offer-desc">
-<div class="se-title">
-<h5 class="text-overflow-2">
-                                                                قابلمه استیل ضدزنگ؛ ترکیبی از زیبایی، دوام و کیفیت در
-                                                                آشپزی
-                                                            </h5>
-<h6 class="text-muted text-overflow-2">
-                                                                Stainless Steel Cooking Pot
-                                                            </h6>
-</div>
-<div class="se-desc">
-<h6>ویژگی‌های محصول:</h6>
-<ul>
-<li>
-<span class="title">جنس بدنه:</span>
-<span class="desc">استیل ضدزنگ</span>
-</li>
-<li>
-<span class="title">نوع درب:</span>
-<span class="desc">درب شیشه‌ای مقاوم</span>
-</li>
-<li>
-<span class="title">کاربرد:</span>
-<span class="desc">پخت انواع غذا</span>
-</li>
-</ul>
-<div class="order-progress py-3">
-<h6 class="fw-bold mb-2">63% فروش رفته</h6>
-<div class="progress">
-<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="63" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 63%;background-color: var(--main-color-one);">
-</div>
-</div>
-</div>
-</div>
-<div class="offer-desc-price">
-<span class="old">قیمت قبل از تخفیف</span>
-<span class="new">قیمت ویژه فروش</span>
-</div>
-</div>
-<div class="offer-btn">
-<a class="btn border-0 rounded-pill main-color-one-bg" href="">
-<i class="bi bi-cart-plus"></i>
-                                                            همین حالا سفارش بده!
-                                                        </a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item">
-<div class="row">
-<div class="col-md-6">
-<div class="offer-discount">
-<span>٪48 تخفیف</span>
-</div>
-<div class="offer-img">
-<img alt="" class="img-fluid" src="assets/image/product/images (6).jfif"/>
-<div class="countdown" data-date="2028-01-01" data-time="18:30">
-</div>
-</div>
-</div>
-<div class="col-md-6">
-<div class="offer-content">
-<div class="offer-title d-md-inline-block d-none">
-<h4>پیشنهاد شگفت‌انگیز <span>ظروف لند</span></h4>
-</div>
-<div class="offer-desc">
-<div class="se-title">
-<h5 class="text-overflow-2">
-                                                                ست جا ادویه آشپزخانه؛ نظم، زیبایی و دسترسی آسان به
-                                                                چاشنی‌های محبوب شما
-                                                            </h5>
-<h6 class="text-muted text-overflow-2">
-                                                                Elegant Kitchen Spice Jar Set
-                                                            </h6>
-</div>
-<div class="se-desc">
-<h6>ویژگی‌های محصول:</h6>
-<ul>
-<li>
-<span class="title">جنس بدنه:</span>
-<span class="desc">شیشه‌ای</span>
-</li>
-<li>
-<span class="title">تعداد ظروف:</span>
-<span class="desc">۶ عدد</span>
-</li>
-<li>
-<span class="title">نوع درب:</span>
-<span class="desc">درب محکم و کاربردی</span>
-</li>
-</ul>
-<div class="order-progress py-3">
-<h6 class="fw-bold mb-2">63% فروش رفته</h6>
-<div class="progress">
-<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="63" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 63%;background-color: var(--main-color-one);">
-</div>
-</div>
-</div>
-</div>
-<div class="offer-desc-price">
-<span class="old">قیمت قبل از تخفیف</span>
-<span class="new">قیمت ویژه فروش</span>
-</div>
-</div>
-<div class="offer-btn">
-<a class="btn border-0 rounded-pill main-color-one-bg" href="">
-<i class="bi bi-cart-plus"></i>
-                                                            همین حالا سفارش بده!
-                                                        </a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item">
-<div class="row">
-<div class="col-md-6">
-<div class="offer-discount">
-<span>٪48 تخفیف</span>
-</div>
-<div class="offer-img">
-<img alt="" class="img-fluid" src="assets/image/product/images (14).jfif"/>
-<div class="countdown" data-date="2028-01-01" data-time="18:30">
-</div>
-</div>
-</div>
-<div class="col-md-6">
-<div class="offer-content">
-<div class="offer-title d-md-inline-block d-none">
-<h4>پیشنهاد شگفت‌انگیز <span>ظروف لند</span></h4>
-</div>
-<div class="offer-desc">
-<div class="se-title">
-<h5 class="text-overflow-2">
-                                                                بشقاب آرکوپال شیک و مدرن؛ جلوه‌ای از زیبایی و ظرافت در
-                                                                چیدمان میز
-                                                            </h5>
-<h6 class="text-muted text-overflow-2">
-                                                                Elegant Opal Glass Dinner Plate
-                                                            </h6>
-</div>
-<div class="se-desc">
-<h6>ویژگی‌های محصول:</h6>
-<ul>
-<li>
-<span class="title">جنس بدنه:</span>
-<span class="desc">آرکوپال</span>
-</li>
-<li>
-<span class="title">نوع طراحی:</span>
-<span class="desc">مدرن و چشم‌نواز</span>
-</li>
-<li>
-<span class="title">کاربرد:</span>
-<span class="desc">پذیرایی و سرو غذا</span>
-</li>
-</ul>
-<div class="order-progress py-3">
-<h6 class="fw-bold mb-2">63% فروش رفته</h6>
-<div class="progress">
-<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="63" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 63%;background-color: var(--main-color-one);">
-</div>
-</div>
-</div>
-</div>
-<div class="offer-desc-price">
-<span class="old">قیمت قبل از تخفیف</span>
-<span class="new">قیمت ویژه فروش</span>
-</div>
-</div>
-<div class="offer-btn">
-<a class="btn border-0 rounded-pill main-color-one-bg" href="">
-<i class="bi bi-cart-plus"></i>
-                                                            همین حالا سفارش بده!
-                                                        </a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item">
-<div class="row">
-<div class="col-md-6">
-<div class="offer-discount">
-<span>٪48 تخفیف</span>
-</div>
-<div class="offer-img">
-<img alt="" class="img-fluid" src="assets/image/product/images.jfif"/>
-<div class="countdown" data-date="2028-01-01" data-time="18:30">
-</div>
-</div>
-</div>
-<div class="col-md-6">
-<div class="offer-content">
-<div class="offer-title d-md-inline-block d-none">
-<h4>پیشنهاد شگفت‌انگیز <span>ظروف لند</span></h4>
-</div>
-<div class="offer-desc">
-<div class="se-title">
-<h5 class="text-overflow-2">
-                                                                ماهیتابه نچسب با طراحی مدرن؛ لذت آشپزی آسان و حرفه‌ای در آشپزخانه شما
-                                                            </h5>
-<h6 class="text-muted text-overflow-2">
-                                                                Premium Non-Stick Frying Pan
-                                                            </h6>
-</div>
-<div class="se-desc">
-<h6>ویژگی‌های محصول:</h6>
-<ul>
-<li>
-<span class="title">جنس بدنه:</span>
-<span class="desc">آلومینیوم</span>
-</li>
-<li>
-<span class="title">نوع پوشش:</span>
-<span class="desc">روکش نچسب</span>
-</li>
-<li>
-<span class="title">کاربرد:</span>
-<span class="desc">سرخ کردن و پخت انواع غذا</span>
-</li>
-</ul>
-<div class="order-progress py-3">
-<h6 class="fw-bold mb-2">63% فروش رفته</h6>
-<div class="progress">
-<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="63" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 63%;background-color: var(--main-color-one);">
-</div>
-</div>
-</div>
-</div>
-<div class="offer-desc-price">
-<span class="old">قیمت قبل از تخفیف</span>
-<span class="new">قیمت ویژه فروش</span>
-</div>
-</div>
-<div class="offer-btn">
-<a class="btn border-0 rounded-pill main-color-one-bg" href="">
-<i class="bi bi-cart-plus"></i>
-                                                            همین حالا سفارش بده!
-                                                        </a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item">
-<div class="row">
-<div class="col-md-6">
-<div class="offer-discount">
-<span>٪48 تخفیف</span>
-</div>
-<div class="offer-img">
-<img alt="" class="img-fluid" src="assets/image/product/YaO3TKXiGZ65oiOI.jpg"/>
-<div class="countdown" data-date="2028-01-01" data-time="18:30">
-</div>
-</div>
-</div>
-<div class="col-md-6">
-<div class="offer-content">
-<div class="offer-title d-md-inline-block d-none">
-<h4>پیشنهاد شگفت‌انگیز <span>ظروف لند</span></h4>
-</div>
-<div class="offer-desc">
-<div class="se-title">
-<h5 class="text-overflow-2">
-                                                                ست لیوان شیک و خاص؛ ترکیبی از زیبایی و ظرافت برای پذیرایی دلنشین
-                                                            </h5>
-<h6 class="text-muted text-overflow-2">
-                                                                Elegant Glass Cup Set
-                                                            </h6>
-</div>
-<div class="se-desc">
-<h6>ویژگی‌های محصول:</h6>
-<ul>
-<li>
-<span class="title">جنس بدنه:</span>
-<span class="desc">شیشه‌ای</span>
-</li>
-<li>
-<span class="title">تعداد:</span>
-<span class="desc">۶ عدد</span>
-</li>
-<li>
-<span class="title">کاربرد:</span>
-<span class="desc">سرو انواع نوشیدنی سرد و گرم</span>
-</li>
-</ul>
-<div class="order-progress py-3">
-<h6 class="fw-bold mb-2">63% فروش رفته</h6>
-<div class="progress">
-<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="63" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 63%;background-color: var(--main-color-one);">
-</div>
-</div>
-</div>
-</div>
-<div class="offer-desc-price">
-<span class="old">قیمت قبل از تخفیف</span>
-<span class="new">قیمت ویژه فروش</span>
-</div>
-</div>
-<div class="offer-btn">
-<a class="btn border-0 rounded-pill main-color-one-bg" href="">
-<i class="bi bi-cart-plus"></i>
-                                                            همین حالا سفارش بده!
-                                                        </a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item">
-<div class="row">
-<div class="col-md-6">
-<div class="offer-discount">
-<span>٪48 تخفیف</span>
-</div>
-<div class="offer-img">
-<img alt="" class="img-fluid" src="assets/image/product/IMG_2024-07-17-181608.jpeg"/>
-<div class="countdown" data-date="2028-01-01" data-time="18:30">
-</div>
-</div>
-</div>
-<div class="col-md-6">
-                                                HTML
-                                                <div class="offer-content">
-<div class="offer-title d-md-inline-block d-none">
-<h4>پیشنهاد شگفت‌انگیز <span>ظروف لند</span></h4>
-</div>
-<div class="offer-desc">
-<div class="se-title">
-<h5 class="text-overflow-2">
-                                                                ست پیش‌دستی و کاسه؛ زیبایی چشم‌نواز برای پذیرایی‌های به‌یادماندنی
-                                                            </h5>
-<h6 class="text-muted text-overflow-2">
-                                                                Elegant Dessert Plate &amp; Bowl Set
-                                                            </h6>
-</div>
-<div class="se-desc">
-<h6>ویژگی‌های محصول:</h6>
-<ul>
-<li>
-<span class="title">جنس بدنه:</span>
-<span class="desc">چینی یا آرکوپال</span>
-</li>
-<li>
-<span class="title">محتویات ست:</span>
-<span class="desc">پیش‌دستی و کاسه</span>
-</li>
-<li>
-<span class="title">کاربرد:</span>
-<span class="desc">پذیرایی، سرو دسر و تنقلات</span>
-</li>
-</ul>
-<div class="order-progress py-3">
-<h6 class="fw-bold mb-2">63% فروش رفته</h6>
-<div class="progress">
-<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="63" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 63%;background-color: var(--main-color-one);">
-</div>
-</div>
-</div>
-</div>
-<div class="offer-desc-price">
-<span class="old">قیمت قبل از تخفیف</span>
-<span class="new">قیمت ویژه فروش</span>
-</div>
-</div>
-<div class="offer-btn">
-<a class="btn border-0 rounded-pill main-color-one-bg" href="">
-<i class="bi bi-cart-plus"></i>
-                                                            همین حالا سفارش بده!
-                                                        </a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item">
-<div class="row">
-<div class="col-md-6">
-<div class="offer-discount">
-<span>٪48 تخفیف</span>
-</div>
-<div class="offer-img">
-<img alt="" class="img-fluid" src="assets/image/product/images (5).jfif"/>
-<div class="countdown" data-date="2028-01-01" data-time="18:30">
-</div>
-</div>
-</div>
-<div class="col-md-6">
-<div class="offer-content">
-<div class="offer-title d-md-inline-block d-none">
-<h4>پیشنهاد شگفت‌انگیز <span>ظروف لند</span></h4>
-</div>
-<div class="offer-desc">
-<div class="se-title">
-<h5 class="text-overflow-2">
-                                                                قهوه‌ساز مدرن و کاربردی؛ عطر یک فنجان قهوه دلچسب در خانه شما
-                                                            </h5>
-<h6 class="text-muted text-overflow-2">
-                                                                Modern Automatic Coffee Maker
-                                                            </h6>
-</div>
-<div class="se-desc">
-<h6>ویژگی‌های محصول:</h6>
-<ul>
-<li>
-<span class="title">نوع دستگاه:</span>
-<span class="desc">قهوه‌ساز خانگی</span>
-</li>
-<li>
-<span class="title">ظرفیت مخزن:</span>
-<span class="desc">۱.۲ لیتر</span>
-</li>
-<li>
-<span class="title">قابلیت‌ها:</span>
-<span class="desc">تهیه قهوه با عملکرد آسان</span>
-</li>
-</ul>
-<div class="order-progress py-3">
-<h6 class="fw-bold mb-2">63% فروش رفته</h6>
-<div class="progress">
-<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="63" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 63%;background-color: var(--main-color-one);">
-</div>
-</div>
-</div>
-</div>
-<div class="offer-desc-price">
-<span class="old">قیمت قبل از تخفیف</span>
-<span class="new">قیمت ویژه فروش</span>
-</div>
-</div>
-<div class="offer-btn">
-<a class="btn border-0 rounded-pill main-color-one-bg" href="">
-<i class="bi bi-cart-plus"></i>
-                                                            همین حالا سفارش بده!
-                                                        </a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item">
-<div class="row">
-<div class="col-md-6">
-<div class="offer-discount">
-<span>٪48 تخفیف</span>
-</div>
-<div class="offer-img">
-<img alt="" class="img-fluid" src="assets/image/product/9487124612874612353__10_.webp"/>
-<div class="countdown" data-date="2028-01-01" data-time="18:30">
-</div>
-</div>
-</div>
-<div class="col-md-6">
-<div class="offer-content">
-<div class="offer-title d-md-inline-block d-none">
-<h4>پیشنهاد شگفت‌انگیز <span>ظروف لند</span></h4>
-</div>
-<div class="offer-desc">
-<div class="se-title">
-<h5 class="text-overflow-2">
-                                                                تخته برش آشپزخانه؛ همراهی کاربردی برای آماده‌سازی آسان و حرفه‌ای مواد غذایی
-                                                            </h5>
-<h6 class="text-muted text-overflow-2">
-                                                                Premium Kitchen Cutting Board
-                                                            </h6>
-</div>
-<div class="se-desc">
-<h6>ویژگی‌های محصول:</h6>
-<ul>
-<li>
-<span class="title">جنس بدنه:</span>
-<span class="desc">چوب مقاوم</span>
-</li>
-<li>
-<span class="title">نوع کاربرد:</span>
-<span class="desc">خرد کردن و برش مواد غذایی</span>
-</li>
-<li>
-<span class="title">طراحی:</span>
-<span class="desc">کاربردی و زیبا</span>
-</li>
-</ul>
-<div class="order-progress py-3">
-<h6 class="fw-bold mb-2">63% فروش رفته</h6>
-<div class="progress">
-<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="63" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 63%;background-color: var(--main-color-one);">
-</div>
-</div>
-</div>
-</div>
-<div class="offer-desc-price">
-<span class="old">قیمت قبل از تخفیف</span>
-<span class="new">قیمت ویژه فروش</span>
-</div>
-</div>
-<div class="offer-btn">
-<a class="btn border-0 rounded-pill main-color-one-bg" href="">
-<i class="bi bi-cart-plus"></i>
-                                                            همین حالا سفارش بده!
-                                                        </a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="col-lg-4 col-xxl-3 d-lg-block d-none">
-<div class="offer-item-link">
-<div class="swiper" id="offerItemLink">
-<div class="swiper-wrapper">
-<div class="swiper-slide">
-<div class="offer-item-link-item shadow-sm">
-<h6>زیبایی خانه شما، از انتخاب‌های خاص آغاز می‌شود.</h6>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item-link-item shadow-sm">
-<h6>جدیدترین و شیک‌ترین ظروف آشپزخانه را کشف کنید.</h6>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item-link-item shadow-sm">
-<h6>کیفیت، زیبایی و سلیقه؛ همه در یک انتخاب.</h6>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item-link-item shadow-sm">
-<h6>با ظروف خاص، میزهایی به‌یادماندنی بچینید.</h6>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item-link-item shadow-sm">
-<h6>برای آشپزخانه‌ای زیباتر، هوشمندانه انتخاب کنید.</h6>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item-link-item shadow-sm">
-<h6>تجربه خرید متفاوت لوازم خانه و آشپزخانه.</h6>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item-link-item shadow-sm">
-<h6>جزئیات کوچک، تفاوت‌های بزرگ در زیبایی خانه.</h6>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="offer-item-link-item shadow-sm">
-<h6>ظروف لند؛ انتخابی به زیبایی سلیقه شما.</h6>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
+<div class="bg-white border rounded-3 shadow-sm p-3 p-lg-4">
+<h2 class="h5 mb-3" id="featured-title">محصولات ویژهٔ ظروف‌لند</h2>
+<p class="storefront-loading" data-featured-status="" role="status">در حال دریافت محصولات ویژه…</p>
+<div data-featured-panel="" hidden="">
+<div class="row g-3 align-items-center">
+<div class="col-md-4 text-center position-relative">
+<span class="badge bg-warning text-dark position-absolute top-0 end-0" data-featured-discount="" hidden=""></span>
+<div data-featured-photo=""></div>
+</div>
+<div class="col-md-5 border-start">
+<h3 class="h6 mb-3" data-featured-name=""></h3>
+<p class="text-muted" data-featured-description=""></p>
+<p class="d-flex flex-wrap gap-2 align-items-baseline" data-featured-price=""></p>
+<a class="btn main-color-one-bg text-white rounded-pill" data-featured-link="">مشاهده محصول</a>
+</div>
+<div class="col-md-3"><div aria-label="انتخاب محصول ویژه" class="list-group overflow-auto" data-featured-list="" style="max-height:260px"></div></div>
+</div></div></div></div>
 </section>
-<!--============ end amazing slider ==============-->
 <!--============ start banner section ==============-->
 <section class="banner">
 <div class="container-fluid">
@@ -1083,333 +449,23 @@
 </div>
 </section>
 <!--============ end banner section ==============-->
-<!--============ start product slider ==============-->
-<section class="product-slider site-slider">
-<div class="container-fluid">
-<div class="section-title mb-3">
-<div class="row gy-3 align-items-center">
-<div class="col-sm-8">
-<div class="section-title-title">
-<h2 class="fw-900 h4">محصولات<span class="with-highlight ms-1">تازه وارد</span>
-</h2>
-<div class="Dottedsquare"></div>
-</div>
-</div>
-<div class="col-sm-4">
-<div class="section-title-link text-sm-end text-start">
-<a class="btn main-color-two-bg border-0" href=""> مشاهده همه</a>
-</div>
-</div>
-</div>
-</div>
-<div class="swiper pro-slider">
-<div class="swiper-wrapper">
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/6a1ace5a33bff8ff4f3fc214bbeac6e771a28f1c_1789036613.jpg"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/1796189771610-600x600.png"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Elegant Glass Cup Collection</span>
-<p class="text-overflow-1 mt-2">لیوان شیک و خاص؛ همراه لحظه‌های شیرین و
-                                            نوشیدنی‌های دلنشین</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/383ef81161f1fba575e089eda8a2ce3ce21cb01e_1763221996.jpg"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/images (1).jfif"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Elegant Stainless Steel Spoon</span>
-<p class="text-overflow-1 mt-2">قاشق شیک و خوش‌ساخت؛ ظرافتی کوچک برای پذیرایی
-                                            زیباتر</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/434c984c8f4fff744917627fc663c40a03bec00a_1790497863.webp"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/All-kinds-of-wooden-kitchen-utensils.jpg"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Wooden Kitchen Spoon</span>
-<p class="text-overflow-1 mt-2">قاشق چوبی آشپزی؛ زیبایی طبیعت در آشپزخانه شما
-                                        </p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">238,000 تومان</p>
-<p class="old-price">320,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/1760353789628-downloadedimage.webp"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/1760353826575-downloadedimage.webp"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Luxury Serving Plate Set</span>
-<p class="text-overflow-1 mt-2">سرویس بشقاب پذیرایی شیک و چشم‌نواز</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/images (5).jfif"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/images (6).jfif"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Luxury Spice Organizer Set</span>
-<p class="text-overflow-1 mt-2">ست جاادویه شیک و کاربردی؛ نظم و زیبایی در
-                                            آشپزخانه</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/images (7).jfif"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/ظروف-پخت-و-پز.webp"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Luxury Pot Plate Set</span>
-<p class="text-overflow-1 mt-2">بشقاب قابلمه‌ شیک و مقاوم، زیبایی آشپزخانه</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/ظروف-پذیرایی-1.webp"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/ماگ.webp"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Luxury Tea Set Collection</span>
-<p class="text-overflow-1 mt-2">سرویس چای‌خوری لوکس؛ جلوه‌ای از اصالت و زیبایی
-                                            در لحظات ناب دورهمی</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-</div>
-<div class="swiper-button-next"></div>
-<div class="swiper-button-prev"></div>
-</div>
+<section aria-labelledby="fresh-title" class="container-fluid my-4" dir="rtl">
+<div class="border bg-white border-ui rounded-3 p-3 p-md-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div><h2 class="h5 fw-bold mb-1" id="fresh-title">تازه‌های ظروف‌لند</h2><p class="small text-muted mb-0">آخرین ظروف و بسته‌بندی‌های اضافه‌شده به فروشگاه</p></div>
+<a class="main-color-one-color" href="categories.html">مرور دسته‌بندی‌ها</a>
+</div>
+<p class="text-muted mb-0" id="fresh-status" role="status">در حال دریافت تازه‌واردها…</p>
+<div class="row g-3" id="fresh-grid"></div>
 </div>
 </section>
-<!--============ end product slider ==============-->
+<dialog aria-labelledby="store-favorites-title" class="border rounded-3 p-3" dir="rtl" id="store-favorites">
+<form class="d-flex align-items-center justify-content-between gap-3 mb-3" method="dialog">
+<h2 class="h5 mb-0" id="store-favorites-title">علاقه‌مندی‌های من</h2>
+<button class="btn btn-sm btn-outline-secondary" type="submit">بستن</button>
+</form>
+<div data-favorites-list=""></div>
+</dialog>
 <!--============ start banner section ==============-->
 <section class="banner">
 <div class="container-fluid">
@@ -1433,537 +489,28 @@
 </section>
 <!--============ end banner section ==============-->
 <!--============ start product group ==============-->
-<section class="product-group">
+<section aria-labelledby="disposable-groups-title" class="product-group disposable-groups" dir="rtl">
 <div class="container-fluid">
-<div class="border bg-white slider-parent border-ui px-3 rounded-3">
-<div class="row">
-<div class="col-lg-3 col-sm-6">
-<div class="product-group-item">
-<h5 class="fw-bold with-highlight ms-1">دنیای ظروف و لوازم آشپزخانه</h5>
-<p class="text-muted">زیبایی و کیفیت، به انتخاب سلیقه شما</p>
-<div class="row">
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/images (1).jfif"/>
-</a>
+<div class="border bg-white slider-parent border-ui px-3 py-3 rounded-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<h2 class="h5 fw-bold mb-0" id="disposable-groups-title">خرید ظروف یک‌بارمصرف بر اساس دسته‌بندی</h2>
+<a class="main-color-one-color" href="categories.html">همهٔ دسته‌بندی‌ها <i aria-hidden="true" class="bi bi-chevron-left"></i></a>
 </div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/images (21).jfif"/>
-</a>
-</div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/images (11).jfif"/>
-</a>
-</div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/cookware-sets-23-1024x658.jpg.webp"/>
-</a>
-</div>
-</div>
-<div class="text-center py-3">
-<a class="main-color-one-color" href="">مشاهده <i class="bi bi-chevron-left font-14"></i></a>
-</div>
-</div>
-</div>
-<div class="col-lg-3 col-sm-6">
-<div class="product-group-item">
-<h5 class="fw-bold with-highlight ms-1">لوازم پذیرایی و سرو</h5>
-<p class="text-muted">زیبایی میز شما، امضای سلیقه شما</p>
-<div class="row">
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/1760353789628-downloadedimage.webp"/>
-</a>
-</div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/images (14).jfif"/>
-</a>
-</div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/images (15).jfif"/>
-</a>
-</div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/set-32-v-7.webp"/>
-</a>
-</div>
-</div>
-<div class="text-center py-3">
-<a class="main-color-one-color" href="">مشاهده <i class="bi bi-chevron-left font-14"></i></a>
-</div>
-</div>
-</div>
-<div class="col-lg-3 col-sm-6">
-<div class="product-group-item">
-<h5 class="fw-bold with-highlight ms-1">قاشق چنگال</h5>
-<p class="text-muted">زیبایی میز شما، امضای سلیقه شما</p>
-<div class="row">
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/383ef81161f1fba575e089eda8a2ce3ce21cb01e_1763221996.jpg"/>
-</a>
-</div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/images (3).jfif"/>
-</a>
-</div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/images (4).jfif"/>
-</a>
-</div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/images (2).jfif"/>
-</a>
-</div>
-</div>
-<div class="text-center py-3">
-<a class="main-color-one-color" href="">مشاهده <i class="bi bi-chevron-left font-14"></i></a>
-</div>
-</div>
-</div>
-<div class="col-lg-3 col-sm-6">
-<div class="product-group-item">
-<h5 class="fw-bold with-highlight ms-1">ظروف فانتزی</h5>
-<p class="text-muted">زیبایی میز شما، امضای سلیقه شما</p>
-<div class="row">
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/2-min-2024-08-22T145538.554.jpg"/>
-</a>
-</div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/images (10).jfif"/>
-</a>
-</div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/ظروف-پذیرایی-1.webp"/>
-</a>
-</div>
-<div class="col-6">
-<a href="">
-<img alt="" src="assets/image/product/Untitled-3.webp"/>
-</a>
-</div>
-</div>
-<div class="text-center py-3">
-<a class="main-color-one-color" href="">مشاهده <i class="bi bi-chevron-left font-14"></i></a>
-</div>
-</div>
-</div>
-</div>
+<p class="text-muted mb-0" id="disposable-groups-status" role="status">در حال دریافت دسته‌بندی‌ها…</p>
+<div class="row g-3" id="disposable-groups-grid"></div>
+<noscript>برای نمایش دسته‌بندی‌ها جاوااسکریپت را فعال کنید.</noscript>
 </div>
 </div>
 </section>
 <!--============ end product group ==============-->
-<!--============ start product slider ==============-->
-<section class="product-slider free-swiper-two free-sw no-bg site-slider">
-<div class="container-fluid position-relative">
-<div class="section-title mb-3">
-<div class="row gy-3 align-items-center">
-<div class="col-sm-8">
-<div class="section-title-title">
-<h2 class="fw-900 h4">محصولات<span class="with-highlight ms-1">تازه وارد</span>
-</h2>
-<div class="Dottedsquare"></div>
-</div>
-</div>
-<div class="col-sm-4">
-<div class="section-title-link text-sm-end text-start">
-<a class="btn main-color-two-bg border-0" href=""> مشاهده همه</a>
-</div>
-</div>
-</div>
-</div>
-<div class="swiper mt-4 product-slider-swiper">
-<div class="swiper-wrapper">
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/434c984c8f4fff744917627fc663c40a03bec00a_1790497863.webp"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/All-kinds-of-wooden-kitchen-utensils.jpg"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Wooden Kitchen Spoon</span>
-<p class="text-overflow-1 mt-2">قاشق چوبی آشپزی؛ زیبایی طبیعت در آشپزخانه شما
-                                        </p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">238,000 تومان</p>
-<p class="old-price">320,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/1760353789628-downloadedimage.webp"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/1760353826575-downloadedimage.webp"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Luxury Serving Plate Set</span>
-<p class="text-overflow-1 mt-2">سرویس بشقاب پذیرایی شیک و چشم‌نواز</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/images (5).jfif"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/images (6).jfif"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Luxury Spice Organizer Set</span>
-<p class="text-overflow-1 mt-2">ست جاادویه شیک و کاربردی؛ نظم و زیبایی در
-                                            آشپزخانه</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/images (7).jfif"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/ظروف-پخت-و-پز.webp"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Luxury Pot Plate Set</span>
-<p class="text-overflow-1 mt-2">بشقاب قابلمه‌ شیک و مقاوم، زیبایی آشپزخانه</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/ظروف-پذیرایی-1.webp"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/ماگ.webp"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Luxury Tea Set Collection</span>
-<p class="text-overflow-1 mt-2">سرویس چای‌خوری لوکس؛ جلوه‌ای از اصالت و زیبایی
-                                            در لحظات ناب دورهمی</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/Untitled-3.webp"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/ابزار-آشپزخانه.webp"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Wooden Cutting Board &amp; Spatula
-                                            Set</span>
-<p class="text-overflow-1 mt-2">ست تخته آشپزی و کفگیر؛ همراهی کاربردی برای آشپزی
-                                            حرفه‌ای و لذت‌بخش</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="product-box border-ui">
-<div class="product-timer position-relative">
-<div class="product-header-btn flex-column position-absolute top-0">
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="مقایسه" data-bs-toggle="tooltip" href=""><i class="bi bi-shuffle"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به علاقه مندی ها" data-bs-toggle="tooltip" href=""><i class="bi bi-heart"></i></a>
-<a class="mb-1 border-ui" data-bs-placement="right" data-bs-title="افزودن به سبد خرید" data-bs-toggle="tooltip" href=""><i class="bi bi-bag-plus"></i></a>
-</div>
-</div>
-<a href="">
-<div class="product-image">
-<img alt="" class="img-fluid one-image" loading="lazy" src="assets/image/product/images (3).jfif"/>
-<img alt="" class="img-fluid two-image" loading="lazy" src="assets/image/product/images (4).jfif"/>
-</div>
-<div class="product-title mb-3">
-<div class="title">
-<span class="text-muted text-overflow-1">Cute Mushroom Design Cooking Pot</span>
-<p class="text-overflow-1 mt-2">قابلمه فانتزی طرح قارچ؛ ترکیبی دوست‌داشتنی از
-                                            زیبایی، خلاقیت و کاربرد</p>
-</div>
-<div class="rating">
-<div class="number">
-<span class="text-muted font-12">(15+) 4.8</span>
-</div>
-<div class="icon">
-<i class="bi bi-star-fill"></i>
-</div>
-</div>
-</div>
-<div class="product-action">
-<div class="discount">
-<div class="no-hover border-0 rounded-3 main-color-one-bg p-2">
-<span class="text-white">25%</span>
-</div>
-</div>
-<div class="price">
-<p class="new-price">3,175,000 تومان</p>
-<p class="old-price">6,500,000 تومان</p>
-</div>
-</div>
-</a>
-</div>
-</div>
-</div>
-<div class="swiper-button-next"></div>
-<div class="swiper-button-prev"></div>
-</div>
-</div>
-</section>
-<!--============ end product slider ==============-->
 <!--============ start quick select   ==============-->
-<section class="quick-select pt-0 free-swiper">
-<div class="container-fluid position-relative">
-<div class="section-title mb-3">
-<div class="row gy-3 align-items-center">
-<div class="col-sm-8">
-<div class="section-title-title">
-<h2 class="fw-900 h4">
-                                انتخابی هوشمندانه برای
-                                <span class="with-highlight ms-1">خانه شما</span>
-</h2>
-<div class="Dottedsquare"></div>
-</div>
-</div>
-<div class="col-sm-4">
-<div class="section-title-link text-sm-end text-start">
-<a class="btn main-color-two-bg border-0" href="">
-                                مشاهده همه
-                            </a>
-</div>
-</div>
-</div>
-</div>
-<div class="row justify-content-center g-2 row-cols-1 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 row-cols-xl-5">
-<div class="col">
-<div class="bg-white mini-box rounded-3 px-1 py-3 shadow-box">
-<a class="d-flex align-items-center justify-content-center flex-column" href="">
-<i class="bi bi-stars main-color-one-color fs-3"></i>
-<h5 class="mt-3">طراحی شیک و مدرن</h5>
-</a>
-</div>
-</div>
-<div class="col">
-<div class="bg-white mini-box rounded-3 px-1 py-3 shadow-box">
-<a class="d-flex align-items-center justify-content-center flex-column" href="">
-<i class="bi bi-shield-check main-color-one-color fs-3"></i>
-<h5 class="mt-3">کیفیت و دوام بالا</h5>
-</a>
-</div>
-</div>
-<div class="col">
-<div class="bg-white mini-box rounded-3 px-1 py-3 shadow-box">
-<a class="d-flex align-items-center justify-content-center flex-column" href="">
-<i class="bi bi-cup-hot main-color-one-color fs-3"></i>
-<h5 class="mt-3">لوازم پخت‌وپز</h5>
-</a>
-</div>
-</div>
-<div class="col">
-<div class="bg-white mini-box rounded-3 px-1 py-3 shadow-box">
-<a class="d-flex align-items-center justify-content-center flex-column" href="">
-<i class="bi bi-flower1 main-color-one-color fs-3"></i>
-<h5 class="mt-3">ظروف پذیرایی</h5>
-</a>
-</div>
-</div>
-<div class="col">
-<div class="bg-white mini-box rounded-3 px-1 py-3 shadow-box">
-<a class="d-flex align-items-center justify-content-center flex-column" href="">
-<i class="bi bi-gift main-color-one-color fs-3"></i>
-<h5 class="mt-3">انتخابی خاص برای جهیزیه</h5>
-</a>
-</div>
-</div>
-</div>
-</div>
-</section>
+<section aria-labelledby="purchase-guides-title" class="quick-select pt-0 free-swiper"><div class="container-fluid position-relative">
+<div class="section-title mb-3"><div class="row gy-3 align-items-center"><div class="col-sm-8"><div class="section-title-title"><h2 class="fw-900 h4" id="purchase-guides-title">راهنمای خرید <span class="with-highlight ms-1">ظروف یک‌بارمصرف</span></h2><div class="Dottedsquare"></div></div></div><div class="col-sm-4"><div class="section-title-link text-sm-end text-start"><a class="btn main-color-two-bg border-0" href="guides.html">همهٔ راهنماها</a></div></div></div></div>
+<div class="row justify-content-center g-2 row-cols-1 row-cols-sm-2 row-cols-lg-5"><div class="col"><a class="guide-card bg-white mini-box rounded-3 shadow-box p-3" href="guide-takeaway.html"><i aria-hidden="true" class="bi bi-bag main-color-one-color fs-3"></i><span class="fw-bold">ظرف غذای بیرون‌بر</span><span class="small text-muted">انتخاب ظرف برای غذای خشک، خورشتی و چندبخشی</span></a></div><div class="col"><a class="guide-card bg-white mini-box rounded-3 shadow-box p-3" href="guide-drinks.html"><i aria-hidden="true" class="bi bi-cup-hot main-color-one-color fs-3"></i><span class="fw-bold">لیوان و درِ نوشیدنی</span><span class="small text-muted">انتخاب لیوان مناسب قهوه، نوشیدنی سرد و بیرون‌بر</span></a></div><div class="col"><a class="guide-card bg-white mini-box rounded-3 shadow-box p-3" href="guide-events.html"><i aria-hidden="true" class="bi bi-people main-color-one-color fs-3"></i><span class="fw-bold">ظروف پذیرایی مراسم</span><span class="small text-muted">انتخاب ظرف و برآورد تعداد برای پذیرایی</span></a></div><div class="col"><a class="guide-card bg-white mini-box rounded-3 shadow-box p-3" href="guide-dessert.html"><i aria-hidden="true" class="bi bi-cake2 main-color-one-color fs-3"></i><span class="fw-bold">ظرف شیرینی و دسر</span><span class="small text-muted">بسته‌بندی مناسب کیک، شیرینی و دسر تک‌نفره</span></a></div><div class="col"><a class="guide-card bg-white mini-box rounded-3 shadow-box p-3" href="guide-wholesale.html"><i aria-hidden="true" class="bi bi-boxes main-color-one-color fs-3"></i><span class="fw-bold">راهنمای خرید عمده</span><span class="small text-muted">مقایسهٔ تعداد، قیمت و سازگاری اقلام</span></a></div></div>
+</div></section>
 <!--============ end quick select   ==============-->
 <!--============ start blog-slider   ==============-->
-<section class="blog-slider free-swiper">
+<section class="blog-slider" data-articles="home" id="storefront-blog">
 <div class="container-fluid position-relative">
 <div class="section-title mb-3">
 <div class="row gy-3 align-items-center">
@@ -1976,107 +523,14 @@
 </div>
 <div class="col-sm-4">
 <div class="section-title-link text-sm-end text-start">
-<a class="btn main-color-two-bg border-0" href=""> مشاهده همه</a>
+<a class="btn main-color-two-bg border-0" href="blog.html"> مشاهده همه</a>
 </div>
 </div>
 </div>
 </div>
-<div class="swiper blog-slider-sw">
-<div class="swiper-wrapper">
-<div class="swiper-slide">
-<div class="blog-item border-ui">
-<a href="">
-<div class="al-item grid-center">
-<div class="al-img">
-<img alt="" class="img-fluid" src="assets/image/blog/blog1.webp"/>
-</div>
-<div class="al-overlay"></div>
-<div class="al-date rounded-pill">
-                                        ۱۵ آبان ۱۴۰۵
-                                    </div>
-<div class="al-title">
-                                        ۱۰ وسیله ضروری آشپزی که هر آشپزخانه‌ای به آن‌ها نیاز دارد!
-                                    </div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="blog-item border-ui">
-<a href="">
-<div class="al-item grid-img">
-<div class="al-img">
-<img alt="" class="img-fluid" src="assets/image/blog/blog2.jfif"/>
-</div>
-<div class="al-overlay"></div>
-<div class="al-date rounded-pill">
-                                        ۱۵ آبان ۱۴۰۵
-                                    </div>
-<div class="al-title">
-                                        راهنمای انتخاب کاسه و لیوان؛ زیبایی و ظرافت در جزئیات پذیرایی
-                                    </div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="blog-item border-ui">
-<a href="">
-<div class="al-item grid-img">
-<div class="al-img">
-<img alt="" class="img-fluid" src="assets/image/blog/blog3.webp"/>
-</div>
-<div class="al-overlay"></div>
-<div class="al-date rounded-pill">
-                                        ۱۵ آبان ۱۴۰۵
-                                    </div>
-<div class="al-title">
-                                        خداحافظی با شلوغی؛ ۱۰ ایده جذاب برای نظم‌دهی و زیبایی آشپزخانه
-                                    </div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="blog-item border-ui">
-<a href="">
-<div class="al-item grid-center">
-<div class="al-img">
-<img alt="" class="img-fluid" src="assets/image/blog/blog4.jfif"/>
-</div>
-<div class="al-overlay"></div>
-<div class="al-date rounded-pill">
-                                        ۱۵ آبان ۱۴۰۵
-                                    </div>
-<div class="al-title">
-                                        عطر و طعم آشپزی حرفه‌ای؛ راهنمای انتخاب جاادویه‌های شیک و کاربردی
-                                    </div>
-</div>
-</a>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="blog-item border-ui">
-<a href="">
-<div class="al-item grid-img">
-<div class="al-img">
-<img alt="" class="img-fluid" src="assets/image/blog/blog5.jfif"/>
-</div>
-<div class="al-overlay"></div>
-<div class="al-date rounded-pill">
-                                        ۱۵ آبان ۱۴۰۵
-                                    </div>
-<div class="al-title">
-                                        دنیای رنگارنگ لیوان‌ها؛ انتخابی خاص برای لحظه‌های شیرین زندگی
-                                    </div>
-</div>
-</a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
+<p class="article-status" data-article-status="" role="status">در حال دریافت مقالات…</p>
+<div class="article-grid article-home" data-article-grid=""></div>
+</div></section>
 <!--============ end blog-slider   ==============-->
 <!--============ start footer   ==============-->
 <footer class="footer">
@@ -2274,10 +728,10 @@
 <span class="mt-1 font-12 fw-bold mf-link-title">بالا</span>
 </div>
 </li>
-<li class="d-table-cell"><a class="mf-link nav-link text-center" href="">
+<li class="d-table-cell"><a class="mf-link nav-link text-center" data-open-favorites="" href="#store-favorites">
 <div class="mf-link-icon position-relative d-table mx-auto">
 <i class="bi bi-heart font-20"></i>
-<span class="position-absolute main-color-one-bg rounded-pill font-10 text-white badge" style="right:-40%;bottom:-5px;">0</span>
+<span class="position-absolute main-color-one-bg rounded-pill font-10 text-white badge" data-favorites-count="" style="right:-40%;bottom:-5px;">۰</span>
 </div>
 <span class="mt-1 font-12 fw-bold mf-link-title">علاقه مندی ها</span>
 </a></li>
@@ -2285,13 +739,7 @@
 <span class="d-block mf-link-icon"><i class="bi bi-house font-20"></i></span>
 <span class="mt-1 font-12 fw-bold mf-link-title">صفحه اصلی</span>
 </a></li>
-<li class="d-table-cell"><a class="mf-link nav-link text-center" href="">
-<div class="position-relative mf-link-icon d-table mx-auto">
-<span class="d-block mf-link-icon"><i class="bi bi-arrow-left-right font-20"></i></span>
-<span class="position-absolute main-color-one-bg rounded-pill font-10 text-white badge" style="right:-60%;bottom:-5px;">0</span>
-</div>
-<span class="mt-1 font-12 fw-bold mf-link-title">مقایسه</span>
-</a></li>
+
 <li class="d-table-cell"><a aria-controls="offcanvasCart" class="mf-link nav-link text-center" data-bs-toggle="offcanvas" href="#offcanvasCart" role="button">
 <div class="position-relative mf-link-icon d-table mx-auto">
 <span class="d-block mf-link-icon"><i class="bi bi-bag font-20"></i></span>
@@ -2311,7 +759,7 @@
 <script src="assets/plugin/rasta-contact/script.js"></script>
 <script src="assets/js/swiperInit.js"></script>
 <script src="assets/js/megaMenu.js"></script>
-<script defer="" src="assets/js/storefront-categories.js?v=2"></script>
+
 <script src="assets/js/app.js"></script>
 <!-- initial config contact button  -->
 <script>
@@ -2333,5 +781,10 @@
         });
     </script>
 <script defer="" src="assets/js/storefront-cart.js"></script>
-<script defer="True" src="assets/js/storefront-offers.js"></script></body>
+<script defer="" src="assets/js/storefront-directory.js"></script>
+<script defer="True" src="assets/js/storefront-offers.js"></script>
+<script defer="" src="assets/js/storefront-featured.js?v=2"></script>
+<script defer="" src="assets/js/storefront-latest.js?v=3"></script>
+<script defer="" src="assets/js/storefront-disposable-groups.js"></script>
+</body>
 </html>

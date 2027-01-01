@@ -15,7 +15,7 @@
 <link href="assets/image/logo (2).png" rel="shortcut icon" type="image/x-icon"/>
 <!-- These scripts are specific to this page   -->
 <link href="assets/plugin/bootstrap-touchspin/jquery.bootstrap-touchspin.min.css" rel="stylesheet"/>
-</head>
+<link href="assets/css/storefront-shell.css?v=2" rel="stylesheet"/><script defer="" src="assets/js/storefront-categories.js?v=3"></script><script defer="" src="assets/js/storefront-shell.js?v=2"></script><link rel="stylesheet" href="/assets/css/storefront-search.css?v=1"></head>
 <body>
 <!--============ start header ==============-->
 <header class="header">
@@ -40,12 +40,12 @@
 </a>
 <div class="header-bottom-form mb-4 w-100">
 <div class="search-form">
-<form action="">
+<form action="/search.html" method="get" role="search">
 <div class="search-filed">
 <label class="d-block">
-<input class="form-control search-input" placeholder="جستجوی محصولات ..." type="text"/>
+<input class="form-control search-input" placeholder="جستجوی محصولات ..." type="search" name="q" required maxlength="120" aria-label="جست‌وجوی محصولات">
 </label>
-<button class="btn search-btn main-color-two-bg rounded-pill" type="submit"><i class="bi bi-search"></i></button>
+<button class="btn search-btn main-color-two-bg rounded-pill" type="submit" aria-label="جست‌وجو"><i class="bi bi-search"></i></button>
 </div>
 </form>
 </div>
@@ -71,11 +71,9 @@
 <a class="nav-link" href="">جزئیات محصول</a>
 </li>
 <li class="nav-item">
-<a class="nav-link" href="">جستجوی محصولات</a>
+<a class="nav-link" href="/search.html">جستجوی محصولات</a>
 </li>
-<li class="nav-item">
-<a class="nav-link" href="">مقایسه محصولات</a>
-</li>
+
 <li class="nav-item">
 <a class="nav-link" href="">سبد خرید من</a>
 </li>
@@ -83,7 +81,7 @@
 <a class="nav-link" href="">تکمیل سفارش و پرداخت</a>
 </li>
 <li class="nav-item">
-<a class="nav-link" href="">محصولات مورد علاقه</a>
+<a class="nav-link" data-open-favorites="" href="#store-favorites">محصولات مورد علاقه</a>
 </li>
 <li class="nav-item">
 <a class="nav-link" href="">وبلاگ و مجله ظروف لند</a>
@@ -92,7 +90,7 @@
 <a class="nav-link" href="">مطالب و راهنمای خرید</a>
 </li>
 <li class="nav-item">
-<a class="nav-link" href="login.html">ورود به حساب کاربری</a>
+<span aria-disabled="true" aria-label="ورود و ثبت‌نام هنوز فعال نیست" class="nav-link store-account-unavailable" role="link" title="ورود و ثبت‌نام هنوز فعال نیست"><i aria-hidden="true" class="bi bi-person"></i> ورود / ثبت‌نام <small>به‌زودی</small></span>
 </li>
 <li class="nav-item">
 <a class="nav-link" href="">ثبت‌نام در ظروف لند</a>
@@ -128,12 +126,12 @@
 </div>
 <div class="col-lg-5 col-xl-5 order-lg-3 order-3 d-lg-block d-none">
 <div class="search-form">
-<form action="">
+<form action="/search.html" method="get" role="search">
 <div class="search-filed">
 <label class="d-block">
-<input class="form-control search-input" placeholder="جستجوی محصولات ..." type="text"/>
+<input class="form-control search-input" placeholder="جستجوی محصولات ..." type="search" name="q" required maxlength="120" aria-label="جست‌وجوی محصولات">
 </label>
-<button class="btn search-btn main-color-two-bg rounded-circle" type="submit"><i class="bi bi-search"></i></button>
+<button class="btn search-btn main-color-two-bg rounded-circle" type="submit" aria-label="جست‌وجو"><i class="bi bi-search"></i></button>
 </div>
 </form>
 </div>
@@ -152,10 +150,7 @@
 <div class="d-flex align-items-center d-xl-none justify-content-end">
 <div class="d-flex align-items-center justify-content-between top-header-call">
 <div class="auth-link">
-<a aria-label="ورود یا ثبت‌نام" class="auth-btn" href="login.html">
-<i class="bi bi-person"></i>
-<span class="fw-bold d-sm-inline-block d-none">ورود / عضویت</span>
-</a>
+<span aria-disabled="true" aria-label="ورود و ثبت‌نام هنوز فعال نیست" class="auth-btn store-account-unavailable" role="link" title="ورود و ثبت‌نام هنوز فعال نیست"><i aria-hidden="true" class="bi bi-person"></i> ورود / ثبت‌نام <small>به‌زودی</small></span>
 </div>
 <div class="cart-button ms-3">
 <a aria-controls="offcanvasCart" class="d-flex align-items-center h-100" data-bs-toggle="offcanvas" href="#offcanvasCart" role="button">
@@ -174,59 +169,7 @@
 </header>
 <!--============ end header ==============-->
 <!--============ start mega menu ==============-->
-<div class="mega-menu menu mega-menu-top pt-1 d-lg-block d-none">
-<div class="container-fluid">
-<div class="top-menu-parent py-3">
-<div class="row align-items-center">
-<!-- mega menu -->
-<div class="col-xl-6 header-mega-pos z-3 order-xl-4 d-xl-block d-none col-4">
-<div class="d-flex align-items-center justify-content-start">
-<div class="top-menu-menu">
-<ul class="navbar-nav align-items-center">
-<li class="position-relative m-0"></li>
-<li class="nav-item main-menu-head custom-mega-menu" id="mega-menu-fire">
-<a class="btn text-white btn-xl custom-mega-trigger rounded-4 font-16 main-color-one-bg" href="">
-<i class="bi bi-grid"></i>
-                                            دسته‌بندی محصولات
-                                        </a>
-<div class="custom-mega-content" id="mega-menu-fire-target">
-<div class="custom-mega-grid">
-<div class="custom-mega-sidebar">
-<ul class="custom-mega-categories">
-</ul>
-</div>
-<div class="custom-mega-main">
-</div>
-</div>
-</div>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="col-xl-6 header-search-pos d-xl-block d-none z-3 order-xl-5 col-4">
-<div class="d-flex align-items-center justify-content-end">
-<div class="d-flex align-items-center justify-content-between top-header-call d-xl-flex d-none">
-<div class="auth-link">
-<a aria-label="ورود یا ثبت‌نام" href="login.html">
-<i class="bi bi-person"></i>
-<span class="fw-bold">ورود / ثبت‌نام</span>
-</a>
-</div>
-<div class="cart-button ms-3">
-<a aria-controls="offcanvasCart" class="d-flex align-items-center h-100" data-bs-toggle="offcanvas" href="#offcanvasCart" role="button">
-<i class="bi bi-cart w-40-px h-40-px lh-40-px main-color-one-bg no-hover d-inline-block rounded-start text-center"></i>
-<span class="d-block main-color-two-bg h-40-px lh-40-px px-2 no-hover rounded-end">خریدی
-                                            لذت‌بخش، خانه‌ای زیباتر</span>
-</a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
+<nav aria-label="ناوبری اصلی فروشگاه" class="store-shell" dir="rtl"><div class="container-fluid store-shell-row"><a class="store-home" href="/"><i aria-hidden="true" class="bi bi-house-door"></i> خانه</a><details class="store-categories" id="mega-menu-fire"><summary class="store-category-trigger"><i aria-hidden="true" class="bi bi-grid"></i> دسته‌بندی محصولات</summary><div class="custom-mega-content store-category-popup" id="mega-menu-fire-target"><div class="custom-mega-grid"><aside class="custom-mega-sidebar"><ul class="custom-mega-categories"></ul></aside><div class="custom-mega-main"></div></div><a class="store-all-categories" href="categories.html">همهٔ دسته‌بندی‌ها</a></div></details><div class="store-shell-actions"><a class="store-nav-favorites" href="/index.html#store-favorites"><i aria-hidden="true" class="bi bi-heart"></i> علاقه‌مندی‌ها</a><span aria-disabled="true" aria-label="ورود و ثبت‌نام هنوز فعال نیست" class="store-account-unavailable" role="link" title="ورود و ثبت‌نام هنوز فعال نیست"><i aria-hidden="true" class="bi bi-person"></i> ورود / ثبت‌نام <small>به‌زودی</small></span><a aria-controls="offcanvasCart" class="store-nav-cart" data-bs-target="#offcanvasCart" data-bs-toggle="offcanvas" href="cart.html"><i aria-hidden="true" class="bi bi-cart"></i> سبد خرید</a></div></div></nav>
 <!--============ end mega menu ==============-->
 <main class="content py-4" dir="rtl"><div class="container-fluid"><article class="content-box mx-auto p-4" style="max-width:760px"><nav aria-label="مسیر صفحه"><a href="/">خانه</a></nav><h1 class="font-22 mt-3">دریافت امتیاز با سفارش</h1><h2 class="font-16 mt-3">آشنایی با برنامهٔ امتیاز خرید</h2><p class="my-3" style="line-height:2">هنوز میزان امتیاز، سفارش‌های مشمول و نحوهٔ استفاده از امتیاز اعلام نشده است. تا اعلام رسمی، ثبت سفارش به معنی دریافت امتیاز یا تخفیف برای خرید بعدی نیست.</p></article></div></main>
 <!--============ start footer   ==============-->
@@ -436,13 +379,7 @@
 <span class="d-block mf-link-icon"><i class="bi bi-house font-20"></i></span>
 <span class="mt-1 font-12 fw-bold mf-link-title">صفحه اصلی</span>
 </a></li>
-<li class="d-table-cell"><a class="mf-link nav-link text-center" href="">
-<div class="position-relative mf-link-icon d-table mx-auto">
-<span class="d-block mf-link-icon"><i class="bi bi-arrow-left-right font-20"></i></span>
-<span class="position-absolute main-color-one-bg rounded-pill font-10 text-white badge" style="right:-60%;bottom:-5px;">0</span>
-</div>
-<span class="mt-1 font-12 fw-bold mf-link-title">مقایسه</span>
-</a></li>
+
 <li class="d-table-cell"><a aria-controls="offcanvasCart" class="mf-link nav-link text-center" data-bs-toggle="offcanvas" href="#offcanvasCart" role="button">
 <div class="position-relative mf-link-icon d-table mx-auto">
 <span class="d-block mf-link-icon"><i class="bi bi-bag font-20"></i></span>
@@ -495,7 +432,7 @@
             });
         });
     </script>
-<script defer="" src="assets/js/storefront-categories.js?v=2"></script>
+
 <script defer="" src="assets/js/storefront-cart.js"></script>
 </body>
 </html>

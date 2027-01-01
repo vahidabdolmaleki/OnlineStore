@@ -1,0 +1,7 @@
+.guide-card { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.6rem; text-align:center; min-height:8.5rem; height:100%; border:1px solid #e8e9ee; color:inherit; }
+.guide-card:hover { border-color:currentColor; }
+.guide-card:focus-visible,.guide-page a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+.guide-page { max-width:1050px; }
+.guide-article { max-width:850px; line-height:1.95; }
+.guide-article section { margin-block:1.3rem; }
+.guide-page nav li { margin-block:.55rem; }
